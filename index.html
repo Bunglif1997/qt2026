@@ -1,0 +1,3125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quotation & Billing Note System - Dark Mode</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --bg-gradient-start: #667eea;
+            --bg-gradient-end: #764ba2;
+            --container-bg: white;
+            --header-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --header-text: white;
+            --content-bg: white;
+            --section-bg: #f8f9fa;
+            --section-border: #e9ecef;
+            --text-primary: #333;
+            --text-secondary: #495057;
+            --text-muted: #666;
+            --input-bg: white;
+            --input-border: #e0e0e0;
+            --input-focus: #667eea;
+            --table-header-bg: #f8f9fa;
+            --table-header-text: #495057;
+            --table-border: #dee2e6;
+            --table-row-border: #e9ecef;
+            --amount-color: #28a745;
+            --delete-btn-bg: #dc3545;
+            --delete-btn-hover: #c82333;
+            --add-btn-bg: #28a745;
+            --add-btn-hover: #218838;
+            --summary-bg: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            --summary-text: #333;
+            --summary-label: #495057;
+            --summary-total: #28a745;
+            --signature-bg: #f8f9fa;
+            --signature-border: #ced4da;
+            --signature-info-bg: #f1f3f5;
+            --notes-bg: #f8f9fa;
+            --btn-secondary: #6c757d;
+            --btn-success: #28a745;
+            --btn-danger: #dc3545;
+            --btn-warning: #ffc107;
+            --btn-info: #17a2b8;
+            --modal-bg: white;
+            --modal-overlay: rgba(0,0,0,0.5);
+            --status-paid-bg: #d4edda;
+            --status-paid-text: #155724;
+            --status-paid-border: #c3e6cb;
+            --status-pending-bg: #fff3cd;
+            --status-pending-text: #856404;
+            --status-pending-border: #ffeeba;
+            --status-overdue-bg: #f8d7da;
+            --status-overdue-text: #721c24;
+            --status-overdue-border: #f5c6cb;
+            --status-partial-bg: #cce5ff;
+            --status-partial-text: #004085;
+            --status-partial-border: #b8daff;
+        }
+
+        body.dark-mode {
+            --bg-gradient-start: #1a1a2e;
+            --bg-gradient-end: #16213e;
+            --container-bg: #1e1e2f;
+            --header-bg: linear-gradient(135deg, #0f3460 0%, #1a1a2e 100%);
+            --header-text: #e0e0e0;
+            --content-bg: #1e1e2f;
+            --section-bg: #2a2a3c;
+            --section-border: #3a3a4c;
+            --text-primary: #e0e0e0;
+            --text-secondary: #b0b0b0;
+            --text-muted: #888;
+            --input-bg: #2a2a3c;
+            --input-border: #3a3a4c;
+            --input-focus: #4a6fa5;
+            --table-header-bg: #2a2a3c;
+            --table-header-text: #b0b0b0;
+            --table-border: #3a3a4c;
+            --table-row-border: #3a3a4c;
+            --amount-color: #4caf50;
+            --delete-btn-bg: #b0003a;
+            --delete-btn-hover: #900030;
+            --add-btn-bg: #2e7d32;
+            --add-btn-hover: #1b5e20;
+            --summary-bg: linear-gradient(135deg, #2a2a3c 0%, #1e1e2f 100%);
+            --summary-text: #e0e0e0;
+            --summary-label: #b0b0b0;
+            --summary-total: #4caf50;
+            --signature-bg: #2a2a3c;
+            --signature-border: #3a3a4c;
+            --signature-info-bg: #1e1e2f;
+            --notes-bg: #2a2a3c;
+            --btn-secondary: #4a4a5a;
+            --btn-success: #2e7d32;
+            --btn-danger: #b0003a;
+            --btn-warning: #b26a00;
+            --btn-info: #006064;
+            --modal-bg: #2a2a3c;
+            --modal-overlay: rgba(0,0,0,0.8);
+            --status-paid-bg: #1e3a2e;
+            --status-paid-text: #a5d6a7;
+            --status-paid-border: #2e5a3e;
+            --status-pending-bg: #3a3a1e;
+            --status-pending-text: #ffe082;
+            --status-pending-border: #5a5a2e;
+            --status-overdue-bg: #3a1e1e;
+            --status-overdue-text: #ef9a9a;
+            --status-overdue-border: #5a2e2e;
+            --status-partial-bg: #1e3a5a;
+            --status-partial-text: #bbdefb;
+            --status-partial-border: #2e5a7a;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background 0.3s ease;
+        }
+
+        .container {
+            max-width: 1400px;
+            width: 100%;
+            background: var(--container-bg);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            transition: background 0.3s ease;
+        }
+
+        .header {
+            background: var(--header-bg);
+            color: var(--header-text);
+            padding: 30px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.3s ease;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .theme-toggle {
+            background: rgba(255,255,255,0.2);
+            border: 2px solid rgba(255,255,255,0.3);
+            color: white;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.2em;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255,255,255,0.3);
+            transform: rotate(15deg);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            background: rgba(255,255,255,0.1);
+            padding: 5px;
+            border-radius: 50px;
+        }
+
+        .tab-btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: transparent;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab-btn.active {
+            background: white;
+            color: var(--bg-gradient-start);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        body.dark-mode .tab-btn.active {
+            background: var(--container-bg);
+            color: var(--header-text);
+        }
+
+        .content {
+            padding: 40px;
+            background: var(--content-bg);
+            transition: background 0.3s ease;
+        }
+
+        .tab-pane {
+            display: none;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
+
+        .company-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+            padding: 25px;
+            background: var(--section-bg);
+            border-radius: 15px;
+            border: 1px solid var(--section-border);
+            transition: background 0.3s ease, border-color 0.3s ease;
+        }
+
+        .info-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .info-group h3 {
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 5px;
+        }
+
+        .info-group h3 i {
+            color: var(--input-focus);
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-item i {
+            width: 30px;
+            color: var(--input-focus);
+            font-size: 1.2em;
+        }
+
+        .info-item input, 
+        .info-item textarea,
+        .info-item select {
+            flex: 1;
+            padding: 10px 15px;
+            border: 2px solid var(--input-border);
+            border-radius: 8px;
+            font-size: 0.95em;
+            transition: all 0.3s;
+            background: var(--input-bg);
+            color: var(--text-primary);
+        }
+
+        .info-item input:focus,
+        .info-item textarea:focus,
+        .info-item select:focus {
+            border-color: var(--input-focus);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .info-item textarea {
+            min-height: 60px;
+            resize: vertical;
+        }
+
+        .document-details {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .detail-item {
+            background: var(--section-bg);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--section-border);
+            transition: background 0.3s ease, border-color 0.3s ease;
+        }
+
+        .detail-item label {
+            display: block;
+            color: var(--text-secondary);
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .detail-item input,
+        .detail-item select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--input-border);
+            border-radius: 8px;
+            font-size: 1em;
+            background: var(--input-bg);
+            color: var(--text-primary);
+        }
+
+        .vat-input-group {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        .vat-input-group input {
+            width: 80px;
+        }
+
+        .vat-input-group span {
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .items-section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 1.5em;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: var(--input-focus);
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid var(--section-border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--content-bg);
+        }
+
+        th {
+            background: var(--table-header-bg);
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--table-header-text);
+            border-bottom: 2px solid var(--table-border);
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--table-row-border);
+            color: var(--text-primary);
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid var(--input-border);
+            border-radius: 6px;
+            font-size: 0.95em;
+            background: var(--input-bg);
+            color: var(--text-primary);
+        }
+
+        .amount-display {
+            font-weight: 600;
+            color: var(--amount-color);
+            text-align: right;
+            font-size: 1em;
+        }
+
+        .delete-btn {
+            background: var(--delete-btn-bg);
+            color: white;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2em;
+            transition: all 0.3s;
+        }
+
+        .delete-btn:hover {
+            background: var(--delete-btn-hover);
+        }
+
+        .add-row-btn {
+            margin-top: 15px;
+            padding: 12px 25px;
+            background: var(--add-btn-bg);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        .add-row-btn:hover {
+            background: var(--add-btn-hover);
+        }
+
+        .summary-section {
+            background: var(--summary-bg);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 40px;
+            transition: background 0.3s ease;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--table-border);
+        }
+
+        .summary-row:last-child {
+            border-bottom: none;
+            font-size: 1.3em;
+            font-weight: 700;
+            color: var(--summary-total);
+        }
+
+        .summary-label {
+            width: 200px;
+            color: var(--summary-label);
+            font-weight: 600;
+        }
+
+        .summary-value {
+            width: 200px;
+            text-align: right;
+            font-weight: 600;
+            color: var(--summary-text);
+        }
+
+        .payment-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+            padding: 25px;
+            background: var(--section-bg);
+            border-radius: 15px;
+            border: 1px solid var(--section-border);
+        }
+
+        .payment-status {
+            padding: 8px 15px;
+            border-radius: 50px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-paid {
+            background: var(--status-paid-bg);
+            color: var(--status-paid-text);
+            border: 1px solid var(--status-paid-border);
+        }
+
+        .status-pending {
+            background: var(--status-pending-bg);
+            color: var(--status-pending-text);
+            border: 1px solid var(--status-pending-border);
+        }
+
+        .status-overdue {
+            background: var(--status-overdue-bg);
+            color: var(--status-overdue-text);
+            border: 1px solid var(--status-overdue-border);
+        }
+
+        .status-partial {
+            background: var(--status-partial-bg);
+            color: var(--status-partial-text);
+            border: 1px solid var(--status-partial-border);
+        }
+
+        .signature-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin: 40px 0;
+        }
+
+        .signature-box {
+            background: var(--section-bg);
+            border: 2px solid var(--section-border);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            transition: background 0.3s ease, border-color 0.3s ease;
+        }
+
+        .signature-box h3 {
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            font-size: 1.2em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .signature-box h3 i {
+            color: var(--input-focus);
+        }
+
+        .signature-display {
+            border: 2px dashed var(--signature-border);
+            border-radius: 10px;
+            padding: 20px;
+            min-height: 120px;
+            background: var(--signature-bg);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .signature-placeholder {
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        .signature-image {
+            max-width: 100%;
+            max-height: 100px;
+            object-fit: contain;
+        }
+
+        .signature-info {
+            text-align: left;
+            padding: 10px;
+            background: var(--signature-info-bg);
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .info-row {
+            display: flex;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        .info-label {
+            width: 100px;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .info-value {
+            flex: 1;
+            color: var(--text-primary);
+            background: transparent !important;
+            border: none !important;
+            padding: 0 !important;
+        }
+
+        .signature-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .signature-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.9em;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: var(--input-focus);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: var(--btn-success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .notes-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .notes-box {
+            background: var(--notes-bg);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--section-border);
+        }
+
+        .notes-box h3 {
+            color: var(--text-primary);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .notes-box textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--input-border);
+            border-radius: 8px;
+            min-height: 100px;
+            resize: vertical;
+            background: var(--input-bg);
+            color: var(--text-primary);
+        }
+
+        .notes-box textarea:focus {
+            border-color: var(--input-focus);
+            outline: none;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--btn-secondary);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--btn-success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--btn-danger);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--btn-warning);
+            color: #212529;
+        }
+
+        .btn-info {
+            background: var(--btn-info);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .loading {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--modal-overlay);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .loading.active {
+            display: flex;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid var(--section-bg);
+            border-top: 5px solid var(--input-focus);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .convert-btn {
+            background: #ff9800;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+
+        .convert-btn:hover {
+            background: #f57c00;
+            transform: translateY(-2px);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--modal-overlay);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--modal-bg);
+            padding: 30px;
+            border-radius: 15px;
+            width: 600px;
+            max-width: 90%;
+            border: 1px solid var(--section-border);
+        }
+
+        .modal-content h3 {
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .modal-content h3 i {
+            color: var(--input-focus);
+        }
+
+        .modal-content canvas {
+            border: 2px solid var(--input-border);
+            border-radius: 8px;
+            width: 100%;
+            height: auto;
+            touch-action: none;
+            background: white;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .data-management {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: var(--section-bg);
+            border-radius: 12px;
+            border: 1px solid var(--section-border);
+        }
+
+        .data-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+            background: var(--btn-info);
+            color: white;
+        }
+
+        .data-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .data-btn.warning {
+            background: #ff9800;
+        }
+
+        .data-btn.success {
+            background: var(--btn-success);
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+            
+            .document-details {
+                grid-template-columns: 1fr;
+            }
+            
+            .signature-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .data-management {
+                flex-direction: column;
+            }
+        }
+    </style>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- jsPDF and autoTable -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
+    <!-- SheetJS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- Signature Pad -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/signature_pad/4.1.7/signature_pad.umd.min.js"></script>
+</head>
+<body>
+    <!-- Loading Spinner -->
+    <div class="loading" id="loading">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Signature Modal -->
+    <div class="modal" id="signatureModal">
+        <div class="modal-content">
+            <h3><i class="fas fa-pen"></i> Draw Signature</h3>
+            <canvas id="signatureCanvas" width="500" height="200"></canvas>
+            <div class="modal-buttons">
+                <button class="btn btn-secondary" onclick="clearSignature()">
+                    <i class="fas fa-undo"></i> Clear
+                </button>
+                <button class="btn btn-primary" onclick="saveSignature()">
+                    <i class="fas fa-check"></i> Save
+                </button>
+                <button class="btn btn-danger" onclick="closeSignatureModal()">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-file-invoice"></i> Document Management System</h1>
+            <div class="header-controls">
+                <div class="theme-toggle" onclick="toggleTheme()" id="themeToggle">
+                    <i class="fas fa-moon"></i>
+                </div>
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="switchTab('quotation')">
+                        <i class="fas fa-file-invoice"></i> Quotation
+                    </button>
+                    <button class="tab-btn" onclick="switchTab('billing')">
+                        <i class="fas fa-file-invoice-dollar"></i> Billing Note
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- Data Management Buttons -->
+            <div class="data-management">
+                <button class="data-btn success" onclick="saveAllData()">
+                    <i class="fas fa-save"></i> Save All Data to Excel
+                </button>
+                <button class="data-btn warning" onclick="loadAllData()">
+                    <i class="fas fa-folder-open"></i> Load Data from Excel
+                </button>
+                <button class="data-btn" onclick="clearAllData()">
+                    <i class="fas fa-trash"></i> Clear All Data
+                </button>
+            </div>
+
+            <!-- Quotation Tab -->
+            <div id="quotation-tab" class="tab-pane active">
+                <!-- Company Information -->
+                <div class="company-info">
+                    <div class="info-group">
+                        <h3><i class="fas fa-building"></i> Company Information</h3>
+                        <div class="info-item">
+                            <i class="fas fa-building"></i>
+                            <input type="text" id="companyName" placeholder="Company Name" value="Example Co., Ltd.">
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <textarea id="companyAddress" placeholder="Address">123 Sukhumvit Road, Klongtoey, Bangkok 10110</textarea>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-phone"></i>
+                            <input type="text" id="companyPhone" placeholder="Phone Number" value="02-123-4567">
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-envelope"></i>
+                            <input type="email" id="companyEmail" placeholder="Email" value="info@company.com">
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-id-card"></i>
+                            <input type="text" id="companyTax" placeholder="Tax ID" value="1234567890123">
+                        </div>
+                    </div>
+                    <div class="info-group">
+                        <h3><i class="fas fa-user"></i> Customer Information</h3>
+                        <div class="info-item">
+                            <i class="fas fa-user"></i>
+                            <input type="text" id="customerName" placeholder="Customer Name" value="John Doe">
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <textarea id="customerAddress" placeholder="Customer Address">456 Customer Road, Bangkok</textarea>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-phone"></i>
+                            <input type="text" id="customerPhone" placeholder="Customer Phone" value="08-1234-5678">
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-envelope"></i>
+                            <input type="email" id="customerEmail" placeholder="Customer Email" value="john@example.com">
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-id-card"></i>
+                            <input type="text" id="customerTax" placeholder="Tax ID" value="1234567890">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quotation Details -->
+                <div class="document-details">
+                    <div class="detail-item">
+                        <label><i class="fas fa-hashtag"></i> Quotation No.</label>
+                        <input type="text" id="quotationNo" value="QT-2024-001" placeholder="Quotation Number">
+                    </div>
+                    <div class="detail-item">
+                        <label><i class="fas fa-calendar"></i> Date</label>
+                        <input type="date" id="quotationDate" value="2024-01-15">
+                    </div>
+                    <div class="detail-item">
+                        <label><i class="fas fa-calendar-alt"></i> Expiry Date</label>
+                        <input type="date" id="quotationExpiry" value="2024-02-15">
+                    </div>
+                    <div class="detail-item">
+                        <label><i class="fas fa-tag"></i> Currency</label>
+                        <select id="currency">
+                            <option value="THB">THB (Baht)</option>
+                            <option value="USD">USD (Dollar)</option>
+                            <option value="EUR">EUR (Euro)</option>
+                        </select>
+                    </div>
+                    <div class="detail-item">
+                        <label><i class="fas fa-percent"></i> VAT Rate</label>
+                        <div class="vat-input-group">
+                            <input type="number" id="vatRate" value="7" min="0" max="100" step="0.01" onchange="updateVAT()">
+                            <span>%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Items Table -->
+                <div class="items-section">
+                    <div class="section-title">
+                        <i class="fas fa-boxes"></i>
+                        <span>Items / Services</span>
+                    </div>
+                    <div class="table-container">
+                        <table id="itemsTable">
+                            <thead>
+                                <tr>
+                                    <th>No.</th>
+                                    <th>Description</th>
+                                    <th>Quantity</th>
+                                    <th>Unit</th>
+                                    <th>Unit Price</th>
+                                    <th>Discount (%)</th>
+                                    <th>Amount</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="quotationTableBody">
+                                <tr>
+                                    <td>1</td>
+                                    <td><input type="text" class="item-desc" placeholder="Description" value="Website Design Service"></td>
+                                    <td><input type="number" class="qty" value="1" min="0" step="0.01" onchange="calculateRow(this, 'quotation')" onkeyup="calculateRow(this, 'quotation')"></td>
+                                    <td><input type="text" class="unit" value="Project" placeholder="Unit"></td>
+                                    <td><input type="number" class="price" value="15000" min="0" step="0.01" onchange="calculateRow(this, 'quotation')" onkeyup="calculateRow(this, 'quotation')"></td>
+                                    <td><input type="number" class="discount" value="0" min="0" max="100" step="0.01" onchange="calculateRow(this, 'quotation')" onkeyup="calculateRow(this, 'quotation')"></td>
+                                    <td class="amount-display">15,000.00</td>
+                                    <td><button class="delete-btn" onclick="deleteRow(this, 'quotation')"><i class="fas fa-trash"></i></button></td>
+                                </tr>
+                                <tr>
+                                    <td>2</td>
+                                    <td><input type="text" class="item-desc" placeholder="Description" value="Domain Registration 1 Year"></td>
+                                    <td><input type="number" class="qty" value="1" min="0" step="0.01" onchange="calculateRow(this, 'quotation')" onkeyup="calculateRow(this, 'quotation')"></td>
+                                    <td><input type="text" class="unit" value="Year" placeholder="Unit"></td>
+                                    <td><input type="number" class="price" value="800" min="0" step="0.01" onchange="calculateRow(this, 'quotation')" onkeyup="calculateRow(this, 'quotation')"></td>
+                                    <td><input type="number" class="discount" value="0" min="0" max="100" step="0.01" onchange="calculateRow(this, 'quotation')" onkeyup="calculateRow(this, 'quotation')"></td>
+                                    <td class="amount-display">800.00</td>
+                                    <td><button class="delete-btn" onclick="deleteRow(this, 'quotation')"><i class="fas fa-trash"></i></button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <button class="add-row-btn" onclick="addRow('quotation')">
+                        <i class="fas fa-plus-circle"></i> Add Item
+                    </button>
+                </div>
+
+                <!-- Summary Section -->
+                <div class="summary-section">
+                    <div class="summary-row">
+                        <span class="summary-label">Subtotal:</span>
+                        <span class="summary-value" id="quotationSubtotal">15,800.00</span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="summary-label">Total Discount:</span>
+                        <span class="summary-value" id="quotationTotalDiscount">0.00</span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="summary-label">VAT <span id="vatPercentage">7</span>%:</span>
+                        <span class="summary-value" id="quotationTax">1,106.00</span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="summary-label">Grand Total:</span>
+                        <span class="summary-value" id="quotationTotal">16,906.00</span>
+                    </div>
+                </div>
+
+                <!-- Signature Section for Quotation -->
+                <div class="signature-section">
+                    <!-- Seller Signature -->
+                    <div class="signature-box">
+                        <h3><i class="fas fa-pen-fancy"></i> Seller Signature</h3>
+                        <div class="signature-display" id="sellerSignatureDisplay">
+                            <div class="signature-placeholder">No signature yet</div>
+                        </div>
+                        <div class="signature-info">
+                            <div class="info-row">
+                                <span class="info-label">Name:</span>
+                                <input type="text" class="info-value" id="sellerName" value="John Smith">
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Position:</span>
+                                <input type="text" class="info-value" id="sellerPosition" value="Sales Manager">
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Date:</span>
+                                <input type="date" class="info-value" id="sellerDate" value="2024-01-15">
+                            </div>
+                        </div>
+                        <div class="signature-actions">
+                            <button class="signature-btn btn-primary" onclick="openSignatureModal('seller')">
+                                <i class="fas fa-pen"></i> Draw
+                            </button>
+                            <button class="signature-btn btn-success" onclick="uploadSignature('seller')">
+                                <i class="fas fa-upload"></i> Upload
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Customer Signature -->
+                    <div class="signature-box">
+                        <h3><i class="fas fa-pen-fancy"></i> Customer Signature</h3>
+                        <div class="signature-display" id="customerSignatureDisplay">
+                            <div class="signature-placeholder">No signature yet</div>
+                        </div>
+                        <div class="signature-info">
+                            <div class="info-row">
+                                <span class="info-label">Name:</span>
+                                <input type="text" class="info-value" id="customerSignerName" value="John Doe">
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Date:</span>
+                                <input type="date" class="info-value" id="customerSignerDate" value="2024-01-15">
+                            </div>
+                        </div>
+                        <div class="signature-actions">
+                            <button class="signature-btn btn-primary" onclick="openSignatureModal('customer')">
+                                <i class="fas fa-pen"></i> Draw
+                            </button>
+                            <button class="signature-btn btn-success" onclick="uploadSignature('customer')">
+                                <i class="fas fa-upload"></i> Upload
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notes and Terms -->
+                <div class="notes-section">
+                    <div class="notes-box">
+                        <h3><i class="fas fa-sticky-note"></i> Notes</h3>
+                        <textarea id="quotationNotes" placeholder="Additional notes...">* Price does not include shipping
+* 30 days warranty</textarea>
+                    </div>
+                    <div class="notes-box">
+                        <h3><i class="fas fa-file-contract"></i> Terms & Conditions</h3>
+                        <textarea id="quotationTerms" placeholder="Payment terms...">Payment due within 15 days after receiving invoice</textarea>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <button class="btn btn-secondary" onclick="resetForm('quotation')">
+                        <i class="fas fa-undo"></i> Reset
+                    </button>
+                    <button class="btn btn-success" onclick="printDocument('quotation')">
+                        <i class="fas fa-print"></i> Print
+                    </button>
+                    <button class="btn btn-danger" onclick="exportToPDF('quotation')">
+                        <i class="fas fa-file-pdf"></i> PDF
+                    </button>
+                    <button class="btn btn-success" onclick="exportToExcel('quotation')">
+                        <i class="fas fa-file-excel"></i> Export Excel
+                    </button>
+                    <button class="btn btn-warning" onclick="previewPDF('quotation')">
+                        <i class="fas fa-eye"></i> Preview PDF
+                    </button>
+                    <button class="btn btn-primary" onclick="saveDocument('quotation')">
+                        <i class="fas fa-save"></i> Save
+                    </button>
+                    <button class="btn btn-info" onclick="convertToBilling()">
+                        <i class="fas fa-exchange-alt"></i> Create Billing Note
+                    </button>
+                </div>
+            </div>
+
+            <!-- Billing Note Tab -->
+            <div id="billing-tab" class="tab-pane">
+                <button class="convert-btn" onclick="convertFromQuotation()">
+                    <i class="fas fa-file-import"></i> Import from Quotation
+                </button>
+
+                <!-- Company Information -->
+                <div class="company-info">
+                    <div class="info-group">
+                        <h3><i class="fas fa-building"></i> Company Information</h3>
+                        <div class="info-item">
+                            <i class="fas fa-building"></i>
+                            <input type="text" id="billingCompanyName" placeholder="Company Name" value="Example Co., Ltd.">
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <textarea id="billingCompanyAddress" placeholder="Address">123 Sukhumvit Road, Klongtoey, Bangkok 10110</textarea>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-phone"></i>
+                            <input type="text" id="billingCompanyPhone" placeholder="Phone Number" value="02-123-4567">
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-envelope"></i>
+                            <input type="email" id="billingCompanyEmail" placeholder="Email" value="info@company.com">
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-id-card"></i>
+                            <input type="text" id="billingCompanyTax" placeholder="Tax ID" value="1234567890123">
+                        </div>
+                    </div>
+                    <div class="info-group">
+                        <h3><i class="fas fa-user"></i> Customer Information</h3>
+                        <div class="info-item">
+                            <i class="fas fa-user"></i>
+                            <input type="text" id="billingCustomerName" placeholder="Customer Name" value="John Doe">
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <textarea id="billingCustomerAddress" placeholder="Customer Address">456 Customer Road, Bangkok</textarea>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-phone"></i>
+                            <input type="text" id="billingCustomerPhone" placeholder="Customer Phone" value="08-1234-5678">
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-envelope"></i>
+                            <input type="email" id="billingCustomerEmail" placeholder="Customer Email" value="john@example.com">
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-id-card"></i>
+                            <input type="text" id="billingCustomerTax" placeholder="Tax ID" value="1234567890">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Billing Note Details -->
+                <div class="document-details">
+                    <div class="detail-item">
+                        <label><i class="fas fa-hashtag"></i> Billing Note No.</label>
+                        <input type="text" id="billingNo" value="BN-2024-001" placeholder="Billing Note Number">
+                    </div>
+                    <div class="detail-item">
+                        <label><i class="fas fa-calendar"></i> Billing Date</label>
+                        <input type="date" id="billingDate" value="2024-01-15">
+                    </div>
+                    <div class="detail-item">
+                        <label><i class="fas fa-calendar-alt"></i> Due Date</label>
+                        <input type="date" id="billingDueDate" value="2024-02-15">
+                    </div>
+                    <div class="detail-item">
+                        <label><i class="fas fa-tag"></i> Currency</label>
+                        <select id="billingCurrency">
+                            <option value="THB">THB (Baht)</option>
+                            <option value="USD">USD (Dollar)</option>
+                            <option value="EUR">EUR (Euro)</option>
+                        </select>
+                    </div>
+                    <div class="detail-item">
+                        <label><i class="fas fa-percent"></i> VAT Rate</label>
+                        <div class="vat-input-group">
+                            <input type="number" id="billingVatRate" value="7" min="0" max="100" step="0.01" onchange="updateBillingVAT()">
+                            <span>%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Information -->
+                <div class="payment-info">
+                    <div class="payment-group">
+                        <h3><i class="fas fa-credit-card"></i> Payment Information</h3>
+                        <div class="info-item">
+                            <i class="fas fa-money-bill"></i>
+                            <select id="paymentMethod">
+                                <option value="cash">Cash</option>
+                                <option value="transfer">Bank Transfer</option>
+                                <option value="cheque">Cheque</option>
+                                <option value="credit">Credit Card</option>
+                            </select>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-building"></i>
+                            <input type="text" id="bankName" placeholder="Bank Name">
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-credit-card"></i>
+                            <input type="text" id="accountNumber" placeholder="Account Number">
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-user"></i>
+                            <input type="text" id="accountName" placeholder="Account Name">
+                        </div>
+                    </div>
+                    <div class="payment-group">
+                        <h3><i class="fas fa-clock"></i> Payment Status</h3>
+                        <div class="info-item">
+                            <i class="fas fa-tag"></i>
+                            <select id="paymentStatus" onchange="updatePaymentStatusDisplay()">
+                                <option value="pending">Pending</option>
+                                <option value="paid">Paid</option>
+                                <option value="partial">Partial Payment</option>
+                                <option value="overdue">Overdue</option>
+                            </select>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-money-bill-wave"></i>
+                            <input type="number" id="amountPaid" placeholder="Amount Paid" value="0" min="0" step="0.01" onchange="calculateRemaining()">
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-calendar-check"></i>
+                            <input type="date" id="paymentDate" placeholder="Payment Date">
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-file-alt"></i>
+                            <input type="text" id="referenceNo" placeholder="Reference Number">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Items Table for Billing -->
+                <div class="items-section">
+                    <div class="section-title">
+                        <i class="fas fa-boxes"></i>
+                        <span>Items / Services</span>
+                    </div>
+                    <div class="table-container">
+                        <table id="billingItemsTable">
+                            <thead>
+                                <tr>
+                                    <th>No.</th>
+                                    <th>Description</th>
+                                    <th>Quantity</th>
+                                    <th>Unit</th>
+                                    <th>Unit Price</th>
+                                    <th>Discount (%)</th>
+                                    <th>Amount</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="billingTableBody">
+                                <tr>
+                                    <td>1</td>
+                                    <td><input type="text" class="item-desc" placeholder="Description" value="Website Design Service"></td>
+                                    <td><input type="number" class="qty" value="1" min="0" step="0.01" onchange="calculateRow(this, 'billing')" onkeyup="calculateRow(this, 'billing')"></td>
+                                    <td><input type="text" class="unit" value="Project" placeholder="Unit"></td>
+                                    <td><input type="number" class="price" value="15000" min="0" step="0.01" onchange="calculateRow(this, 'billing')" onkeyup="calculateRow(this, 'billing')"></td>
+                                    <td><input type="number" class="discount" value="0" min="0" max="100" step="0.01" onchange="calculateRow(this, 'billing')" onkeyup="calculateRow(this, 'billing')"></td>
+                                    <td class="amount-display">15,000.00</td>
+                                    <td><button class="delete-btn" onclick="deleteRow(this, 'billing')"><i class="fas fa-trash"></i></button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <button class="add-row-btn" onclick="addRow('billing')">
+                        <i class="fas fa-plus-circle"></i> Add Item
+                    </button>
+                </div>
+
+                <!-- Summary Section for Billing -->
+                <div class="summary-section">
+                    <div class="summary-row">
+                        <span class="summary-label">Subtotal:</span>
+                        <span class="summary-value" id="billingSubtotal">15,000.00</span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="summary-label">Total Discount:</span>
+                        <span class="summary-value" id="billingTotalDiscount">0.00</span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="summary-label">VAT <span id="billingVatPercentage">7</span>%:</span>
+                        <span class="summary-value" id="billingTax">1,050.00</span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="summary-label">Grand Total:</span>
+                        <span class="summary-value" id="billingTotal">16,050.00</span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="summary-label">Amount Paid:</span>
+                        <span class="summary-value" id="paidAmount">0.00</span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="summary-label">Balance Due:</span>
+                        <span class="summary-value" id="remainingAmount">16,050.00</span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="summary-label">Status:</span>
+                        <span class="summary-value" id="statusDisplay">
+                            <span class="payment-status status-pending">Pending</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Signature Section for Billing -->
+                <div class="signature-section">
+                    <!-- Seller Signature -->
+                    <div class="signature-box">
+                        <h3><i class="fas fa-pen-fancy"></i> Seller Signature</h3>
+                        <div class="signature-display" id="billingSellerSignatureDisplay">
+                            <div class="signature-placeholder">No signature yet</div>
+                        </div>
+                        <div class="signature-info">
+                            <div class="info-row">
+                                <span class="info-label">Name:</span>
+                                <input type="text" class="info-value" id="billingSellerName" value="John Smith">
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Position:</span>
+                                <input type="text" class="info-value" id="billingSellerPosition" value="Sales Manager">
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Date:</span>
+                                <input type="date" class="info-value" id="billingSellerDate" value="2024-01-15">
+                            </div>
+                        </div>
+                        <div class="signature-actions">
+                            <button class="signature-btn btn-primary" onclick="openSignatureModal('billingSeller')">
+                                <i class="fas fa-pen"></i> Draw
+                            </button>
+                            <button class="signature-btn btn-success" onclick="uploadSignature('billingSeller')">
+                                <i class="fas fa-upload"></i> Upload
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Customer Signature -->
+                    <div class="signature-box">
+                        <h3><i class="fas fa-pen-fancy"></i> Customer Signature</h3>
+                        <div class="signature-display" id="billingCustomerSignatureDisplay">
+                            <div class="signature-placeholder">No signature yet</div>
+                        </div>
+                        <div class="signature-info">
+                            <div class="info-row">
+                                <span class="info-label">Name:</span>
+                                <input type="text" class="info-value" id="billingCustomerSignerName" value="John Doe">
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Date:</span>
+                                <input type="date" class="info-value" id="billingCustomerSignerDate" value="2024-01-15">
+                            </div>
+                        </div>
+                        <div class="signature-actions">
+                            <button class="signature-btn btn-primary" onclick="openSignatureModal('billingCustomer')">
+                                <i class="fas fa-pen"></i> Draw
+                            </button>
+                            <button class="signature-btn btn-success" onclick="uploadSignature('billingCustomer')">
+                                <i class="fas fa-upload"></i> Upload
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notes and Terms for Billing -->
+                <div class="notes-section">
+                    <div class="notes-box">
+                        <h3><i class="fas fa-sticky-note"></i> Notes</h3>
+                        <textarea id="billingNotes" placeholder="Additional notes...">* Please pay within due date</textarea>
+                    </div>
+                    <div class="notes-box">
+                        <h3><i class="fas fa-file-contract"></i> Terms & Conditions</h3>
+                        <textarea id="billingTerms" placeholder="Payment terms...">Payment due within 15 days</textarea>
+                    </div>
+                </div>
+
+                <!-- Action Buttons for Billing -->
+                <div class="action-buttons">
+                    <button class="btn btn-secondary" onclick="resetForm('billing')">
+                        <i class="fas fa-undo"></i> Reset
+                    </button>
+                    <button class="btn btn-success" onclick="printDocument('billing')">
+                        <i class="fas fa-print"></i> Print
+                    </button>
+                    <button class="btn btn-danger" onclick="exportToPDF('billing')">
+                        <i class="fas fa-file-pdf"></i> PDF
+                    </button>
+                    <button class="btn btn-success" onclick="exportToExcel('billing')">
+                        <i class="fas fa-file-excel"></i> Export Excel
+                    </button>
+                    <button class="btn btn-warning" onclick="previewPDF('billing')">
+                        <i class="fas fa-eye"></i> Preview PDF
+                    </button>
+                    <button class="btn btn-primary" onclick="saveDocument('billing')">
+                        <i class="fas fa-save"></i> Save
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== Dark Mode Toggle ==========
+        function toggleTheme() {
+            document.body.classList.toggle('dark-mode');
+            const themeToggle = document.getElementById('themeToggle');
+            const icon = themeToggle.querySelector('i');
+            
+            if (document.body.classList.contains('dark-mode')) {
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+                localStorage.setItem('theme', 'light');
+            }
+        }
+
+        // Load saved theme
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                document.body.classList.add('dark-mode');
+                document.getElementById('themeToggle').innerHTML = '<i class="fas fa-sun"></i>';
+            }
+        }
+
+        // ========== ฟังก์ชันพื้นฐาน ==========
+        function showLoading() {
+            document.getElementById('loading').classList.add('active');
+        }
+
+        function hideLoading() {
+            document.getElementById('loading').classList.remove('active');
+        }
+
+        function formatNumberWithCommas(num) {
+            if (num === null || num === undefined || isNaN(num)) return '0.00';
+            return num.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        }
+
+        function parseNumberFromString(str) {
+            if (!str) return 0;
+            return parseFloat(str.replace(/,/g, '')) || 0;
+        }
+
+        function formatPDFNumber(num) {
+            return num.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        }
+
+        // Switch tabs
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            document.getElementById('quotation-tab').classList.remove('active');
+            document.getElementById('billing-tab').classList.remove('active');
+            document.getElementById(tab + '-tab').classList.add('active');
+        }
+
+        // Update VAT functions
+        function updateVAT() {
+            const vatRate = parseFloat(document.getElementById('vatRate').value) || 0;
+            document.getElementById('vatPercentage').textContent = vatRate;
+            calculateAll('quotation');
+        }
+
+        function updateBillingVAT() {
+            const vatRate = parseFloat(document.getElementById('billingVatRate').value) || 0;
+            document.getElementById('billingVatPercentage').textContent = vatRate;
+            calculateAll('billing');
+        }
+
+        // Calculate row (Quantity * Unit Price = Amount)
+        function calculateRow(element, type) {
+            const row = element.closest('tr');
+            const qty = parseFloat(row.querySelector('.qty').value) || 0;
+            const price = parseFloat(row.querySelector('.price').value) || 0;
+            const discount = parseFloat(row.querySelector('.discount').value) || 0;
+            
+            const amount = qty * price;
+            const discountAmount = amount * (discount / 100);
+            const finalAmount = amount - discountAmount;
+            
+            row.querySelector('.amount-display').textContent = formatNumberWithCommas(finalAmount);
+            
+            calculateAll(type);
+        }
+
+        // Calculate all rows
+        function calculateAll(type) {
+            const prefix = type === 'quotation' ? 'quotation' : 'billing';
+            const tableBody = document.getElementById(prefix + 'TableBody');
+            if (!tableBody) return { subtotal: 0, totalDiscount: 0, tax: 0, total: 0 };
+            
+            const rows = tableBody.querySelectorAll('tr');
+            
+            let subtotal = 0;
+            let totalDiscount = 0;
+            
+            rows.forEach(row => {
+                const qty = parseFloat(row.querySelector('.qty').value) || 0;
+                const price = parseFloat(row.querySelector('.price').value) || 0;
+                const discount = parseFloat(row.querySelector('.discount').value) || 0;
+                
+                const amount = qty * price;
+                const discountAmount = amount * (discount / 100);
+                
+                subtotal += amount;
+                totalDiscount += discountAmount;
+            });
+            
+            const totalAfterDiscount = subtotal - totalDiscount;
+            
+            let vatRate = 7;
+            if (type === 'quotation') {
+                vatRate = parseFloat(document.getElementById('vatRate').value) || 0;
+            } else {
+                vatRate = parseFloat(document.getElementById('billingVatRate').value) || 0;
+            }
+            
+            const tax = totalAfterDiscount * (vatRate / 100);
+            const total = totalAfterDiscount + tax;
+            
+            if (document.getElementById(prefix + 'Subtotal')) {
+                document.getElementById(prefix + 'Subtotal').textContent = formatNumberWithCommas(subtotal);
+                document.getElementById(prefix + 'TotalDiscount').textContent = formatNumberWithCommas(totalDiscount);
+                document.getElementById(prefix + 'Tax').textContent = formatNumberWithCommas(tax);
+                document.getElementById(prefix + 'Total').textContent = formatNumberWithCommas(total);
+            }
+            
+            if (type === 'billing') {
+                calculateRemaining();
+            }
+            
+            return { subtotal, totalDiscount, tax, total, vatRate };
+        }
+
+        // Calculate remaining for billing
+        function calculateRemaining() {
+            const total = parseNumberFromString(document.getElementById('billingTotal').textContent) || 0;
+            const paid = parseFloat(document.getElementById('amountPaid').value) || 0;
+            const remaining = total - paid;
+            
+            document.getElementById('paidAmount').textContent = formatNumberWithCommas(paid);
+            document.getElementById('remainingAmount').textContent = formatNumberWithCommas(remaining);
+            
+            updatePaymentStatusDisplay();
+        }
+
+        // Update payment status
+        function updatePaymentStatusDisplay() {
+            const total = parseNumberFromString(document.getElementById('billingTotal').textContent) || 0;
+            const paid = parseFloat(document.getElementById('amountPaid').value) || 0;
+            const dueDate = new Date(document.getElementById('billingDueDate').value);
+            const today = new Date();
+            
+            let statusText = '';
+            let statusClass = '';
+            
+            if (paid >= total) {
+                statusText = 'Paid';
+                statusClass = 'status-paid';
+                document.getElementById('paymentStatus').value = 'paid';
+            } else if (paid > 0) {
+                statusText = 'Partial Payment';
+                statusClass = 'status-partial';
+                document.getElementById('paymentStatus').value = 'partial';
+            } else if (dueDate < today) {
+                statusText = 'Overdue';
+                statusClass = 'status-overdue';
+                document.getElementById('paymentStatus').value = 'overdue';
+            } else {
+                statusText = 'Pending';
+                statusClass = 'status-pending';
+                document.getElementById('paymentStatus').value = 'pending';
+            }
+            
+            document.getElementById('statusDisplay').innerHTML = `<span class="payment-status ${statusClass}">${statusText}</span>`;
+        }
+
+        // Add new row
+        function addRow(type) {
+            const prefix = type === 'quotation' ? 'quotation' : 'billing';
+            const tbody = document.getElementById(prefix + 'TableBody');
+            const rowCount = tbody.children.length + 1;
+            
+            const newRow = document.createElement('tr');
+            newRow.innerHTML = `
+                <td>${rowCount}</td>
+                <td><input type="text" class="item-desc" placeholder="Description"></td>
+                <td><input type="number" class="qty" value="1" min="0" step="0.01" onchange="calculateRow(this, '${type}')" onkeyup="calculateRow(this, '${type}')"></td>
+                <td><input type="text" class="unit" placeholder="Unit"></td>
+                <td><input type="number" class="price" value="0" min="0" step="0.01" onchange="calculateRow(this, '${type}')" onkeyup="calculateRow(this, '${type}')"></td>
+                <td><input type="number" class="discount" value="0" min="0" max="100" step="0.01" onchange="calculateRow(this, '${type}')" onkeyup="calculateRow(this, '${type}')"></td>
+                <td class="amount-display">0.00</td>
+                <td><button class="delete-btn" onclick="deleteRow(this, '${type}')"><i class="fas fa-trash"></i></button></td>
+            `;
+            
+            tbody.appendChild(newRow);
+            calculateAll(type);
+        }
+
+        // Delete row
+        function deleteRow(btn, type) {
+            const row = btn.closest('tr');
+            const tbody = row.parentNode;
+            
+            if (tbody.children.length > 1) {
+                row.remove();
+                updateRowNumbers(type);
+                calculateAll(type);
+            } else {
+                alert('At least one item is required');
+            }
+        }
+
+        // Update row numbers
+        function updateRowNumbers(type) {
+            const prefix = type === 'quotation' ? 'quotation' : 'billing';
+            const rows = document.getElementById(prefix + 'TableBody').querySelectorAll('tr');
+            rows.forEach((row, index) => {
+                row.cells[0].textContent = index + 1;
+            });
+        }
+
+        // Reset form
+        function resetForm(type) {
+            if (confirm('Are you sure you want to reset all data?')) {
+                if (type === 'quotation') {
+                    location.reload();
+                } else {
+                    document.getElementById('billingCompanyName').value = 'Example Co., Ltd.';
+                    document.getElementById('billingCompanyAddress').value = '123 Sukhumvit Road, Klongtoey, Bangkok 10110';
+                    document.getElementById('billingCompanyPhone').value = '02-123-4567';
+                    document.getElementById('billingCompanyEmail').value = 'info@company.com';
+                    document.getElementById('billingCompanyTax').value = '1234567890123';
+                    
+                    document.getElementById('billingCustomerName').value = 'John Doe';
+                    document.getElementById('billingCustomerAddress').value = '456 Customer Road, Bangkok';
+                    document.getElementById('billingCustomerPhone').value = '08-1234-5678';
+                    document.getElementById('billingCustomerEmail').value = 'john@example.com';
+                    document.getElementById('billingCustomerTax').value = '1234567890';
+                    
+                    document.getElementById('billingNo').value = 'BN-2024-001';
+                    document.getElementById('billingDate').value = '2024-01-15';
+                    document.getElementById('billingDueDate').value = '2024-02-15';
+                    document.getElementById('billingCurrency').value = 'THB';
+                    document.getElementById('billingVatRate').value = '7';
+                    
+                    document.getElementById('paymentMethod').value = 'cash';
+                    document.getElementById('bankName').value = '';
+                    document.getElementById('accountNumber').value = '';
+                    document.getElementById('accountName').value = '';
+                    document.getElementById('paymentStatus').value = 'pending';
+                    document.getElementById('amountPaid').value = '0';
+                    document.getElementById('paymentDate').value = '';
+                    document.getElementById('referenceNo').value = '';
+                    
+                    const tbody = document.getElementById('billingTableBody');
+                    tbody.innerHTML = `
+                        <tr>
+                            <td>1</td>
+                            <td><input type="text" class="item-desc" value="Website Design Service"></td>
+                            <td><input type="number" class="qty" value="1" min="0" step="0.01" onchange="calculateRow(this, 'billing')" onkeyup="calculateRow(this, 'billing')"></td>
+                            <td><input type="text" class="unit" value="Project"></td>
+                            <td><input type="number" class="price" value="15000" min="0" step="0.01" onchange="calculateRow(this, 'billing')" onkeyup="calculateRow(this, 'billing')"></td>
+                            <td><input type="number" class="discount" value="0" min="0" max="100" step="0.01" onchange="calculateRow(this, 'billing')" onkeyup="calculateRow(this, 'billing')"></td>
+                            <td class="amount-display">15,000.00</td>
+                            <td><button class="delete-btn" onclick="deleteRow(this, 'billing')"><i class="fas fa-trash"></i></button></td>
+                        </tr>
+                    `;
+                    
+                    document.getElementById('billingNotes').value = '* Please pay within due date';
+                    document.getElementById('billingTerms').value = 'Payment due within 15 days';
+                    
+                    document.getElementById('billingSellerName').value = 'John Smith';
+                    document.getElementById('billingSellerPosition').value = 'Sales Manager';
+                    document.getElementById('billingSellerDate').value = '2024-01-15';
+                    
+                    document.getElementById('billingCustomerSignerName').value = 'John Doe';
+                    document.getElementById('billingCustomerSignerDate').value = '2024-01-15';
+                    
+                    document.getElementById('billingSellerSignatureDisplay').innerHTML = '<div class="signature-placeholder">No signature yet</div>';
+                    document.getElementById('billingCustomerSignatureDisplay').innerHTML = '<div class="signature-placeholder">No signature yet</div>';
+                    
+                    calculateAll('billing');
+                    updateBillingVAT();
+                }
+            }
+        }
+
+        // Print document
+        function printDocument(type) {
+            window.print();
+        }
+
+        // Save document (simulated)
+        function saveDocument(type) {
+            const docType = type === 'quotation' ? 'Quotation' : 'Billing Note';
+            alert(docType + ' saved successfully (Demo System)');
+        }
+
+        // ========== ฟังก์ชัน Signature ==========
+        let currentSignatureType = '';
+        let signaturePad = null;
+
+        function openSignatureModal(type) {
+            currentSignatureType = type;
+            const modal = document.getElementById('signatureModal');
+            modal.classList.add('active');
+            
+            setTimeout(() => {
+                const canvas = document.getElementById('signatureCanvas');
+                canvas.width = canvas.offsetWidth;
+                canvas.height = canvas.offsetHeight;
+                canvas.getContext('2d').fillStyle = 'white';
+                canvas.getContext('2d').fillRect(0, 0, canvas.width, canvas.height);
+                
+                signaturePad = new SignaturePad(canvas, {
+                    backgroundColor: 'rgb(255, 255, 255)',
+                    penColor: 'rgb(0, 0, 0)'
+                });
+            }, 100);
+        }
+
+        function closeSignatureModal() {
+            document.getElementById('signatureModal').classList.remove('active');
+            if (signaturePad) {
+                signaturePad.clear();
+            }
+        }
+
+        function clearSignature() {
+            if (signaturePad) {
+                signaturePad.clear();
+            }
+        }
+
+        function saveSignature() {
+            if (signaturePad && !signaturePad.isEmpty()) {
+                const signatureData = signaturePad.toDataURL();
+                const display = document.getElementById(currentSignatureType + 'SignatureDisplay');
+                if (display) {
+                    display.innerHTML = `<img src="${signatureData}" class="signature-image" alt="Signature">`;
+                }
+                closeSignatureModal();
+            } else {
+                alert('Please draw your signature first');
+            }
+        }
+
+        function uploadSignature(type) {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const display = document.getElementById(type + 'SignatureDisplay');
+                    if (display) {
+                        display.innerHTML = `<img src="${event.target.result}" class="signature-image" alt="Signature">`;
+                    }
+                };
+                reader.readAsDataURL(file);
+            };
+            input.click();
+        }
+
+        // ========== ฟังก์ชัน Get Items Data ==========
+        function getItemsData(type) {
+            const prefix = type === 'quotation' ? 'quotation' : 'billing';
+            const tbody = document.getElementById(prefix + 'TableBody');
+            if (!tbody) return [];
+            
+            const rows = tbody.querySelectorAll('tr');
+            const items = [];
+            
+            rows.forEach((row, index) => {
+                const desc = row.querySelector('.item-desc')?.value || '';
+                const qty = parseFloat(row.querySelector('.qty')?.value) || 0;
+                const unit = row.querySelector('.unit')?.value || '';
+                const price = parseFloat(row.querySelector('.price')?.value) || 0;
+                const discount = parseFloat(row.querySelector('.discount')?.value) || 0;
+                
+                const amount = qty * price;
+                const discountAmount = amount * (discount / 100);
+                const finalAmount = amount - discountAmount;
+                
+                items.push({
+                    no: index + 1,
+                    description: desc,
+                    quantity: qty,
+                    unit: unit,
+                    price: price,
+                    discount: discount,
+                    amount: finalAmount
+                });
+            });
+            
+            return items;
+        }
+
+        // ========== ฟังก์ชัน Export to PDF ==========
+        async function exportToPDF(type) {
+            try {
+                showLoading();
+                
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF({
+                    orientation: 'portrait',
+                    unit: 'mm',
+                    format: 'a4'
+                });
+                
+                const docType = type === 'quotation' ? 'QUOTATION' : 'BILLING NOTE';
+                const docNo = type === 'quotation' ? 
+                    document.getElementById('quotationNo').value : 
+                    document.getElementById('billingNo').value;
+                
+                const pageWidth = doc.internal.pageSize.width;
+                const margin = 15;
+                const contentWidth = pageWidth - (margin * 2);
+                
+                const primaryColor = [102, 126, 234];
+                const textColor = [33, 37, 41];
+                const lightGray = [248, 249, 250];
+                
+                let yPos = margin;
+                
+                doc.setFontSize(20);
+                doc.setTextColor(primaryColor[0], primaryColor[1], primaryColor[2]);
+                doc.setFont('helvetica', 'bold');
+                doc.text(docType, pageWidth / 2, yPos, { align: 'center' });
+                yPos += 8;
+                
+                doc.setDrawColor(primaryColor[0], primaryColor[1], primaryColor[2]);
+                doc.setLineWidth(0.5);
+                doc.line(pageWidth / 2 - 30, yPos, pageWidth / 2 + 30, yPos);
+                yPos += 8;
+                
+                doc.setFontSize(10);
+                doc.setFont('helvetica', 'normal');
+                doc.setTextColor(textColor[0], textColor[1], textColor[2]);
+                
+                doc.text(`No.: ${docNo}`, margin, yPos);
+                
+                if (type === 'quotation') {
+                    doc.text(`Date: ${document.getElementById('quotationDate').value}`, margin + contentWidth / 2 - 20, yPos);
+                    doc.text(`Expiry: ${document.getElementById('quotationExpiry').value}`, margin + contentWidth - 40, yPos);
+                } else {
+                    doc.text(`Date: ${document.getElementById('billingDate').value}`, margin + contentWidth / 2 - 20, yPos);
+                    doc.text(`Due: ${document.getElementById('billingDueDate').value}`, margin + contentWidth - 40, yPos);
+                }
+                yPos += 10;
+                
+                const colWidth = (contentWidth - 5) / 2;
+                
+                doc.setFillColor(lightGray[0], lightGray[1], lightGray[2]);
+                doc.rect(margin, yPos, colWidth, 35, 'F');
+                doc.setDrawColor(200, 200, 200);
+                doc.rect(margin, yPos, colWidth, 35, 'S');
+                
+                doc.setFontSize(10);
+                doc.setFont('helvetica', 'bold');
+                doc.setTextColor(primaryColor[0], primaryColor[1], primaryColor[2]);
+                doc.text('SELLER:', margin + 3, yPos + 5);
+                
+                doc.setFontSize(8);
+                doc.setFont('helvetica', 'normal');
+                doc.setTextColor(textColor[0], textColor[1], textColor[2]);
+                
+                const companyName = type === 'quotation' ? document.getElementById('companyName').value : document.getElementById('billingCompanyName').value;
+                const companyAddr = type === 'quotation' ? document.getElementById('companyAddress').value : document.getElementById('billingCompanyAddress').value;
+                const companyPhone = type === 'quotation' ? document.getElementById('companyPhone').value : document.getElementById('billingCompanyPhone').value;
+                const companyEmail = type === 'quotation' ? document.getElementById('companyEmail').value : document.getElementById('billingCompanyEmail').value;
+                const companyTax = type === 'quotation' ? document.getElementById('companyTax').value : document.getElementById('billingCompanyTax').value;
+                
+                doc.text(companyName, margin + 3, yPos + 12);
+                
+                const addrLines = doc.splitTextToSize(companyAddr, colWidth - 6);
+                doc.text(addrLines, margin + 3, yPos + 18);
+                
+                let yOffset = yPos + 18 + (addrLines.length * 4);
+                doc.text(`Tel: ${companyPhone}`, margin + 3, yOffset);
+                doc.text(`Email: ${companyEmail}`, margin + 3, yOffset + 4);
+                doc.text(`Tax ID: ${companyTax}`, margin + 3, yOffset + 8);
+                
+                doc.setFillColor(lightGray[0], lightGray[1], lightGray[2]);
+                doc.rect(margin + colWidth + 5, yPos, colWidth, 35, 'F');
+                doc.setDrawColor(200, 200, 200);
+                doc.rect(margin + colWidth + 5, yPos, colWidth, 35, 'S');
+                
+                doc.setFontSize(10);
+                doc.setFont('helvetica', 'bold');
+                doc.setTextColor(primaryColor[0], primaryColor[1], primaryColor[2]);
+                doc.text('BUYER:', margin + colWidth + 8, yPos + 5);
+                
+                doc.setFontSize(8);
+                doc.setFont('helvetica', 'normal');
+                doc.setTextColor(textColor[0], textColor[1], textColor[2]);
+                
+                const customerName = type === 'quotation' ? (document.getElementById('customerName').value || '-') : (document.getElementById('billingCustomerName').value || '-');
+                const customerAddr = type === 'quotation' ? document.getElementById('customerAddress').value : document.getElementById('billingCustomerAddress').value;
+                const customerPhone = type === 'quotation' ? (document.getElementById('customerPhone').value || '-') : (document.getElementById('billingCustomerPhone').value || '-');
+                const customerEmail = type === 'quotation' ? (document.getElementById('customerEmail').value || '-') : (document.getElementById('billingCustomerEmail').value || '-');
+                const customerTax = type === 'quotation' ? (document.getElementById('customerTax').value || '-') : (document.getElementById('billingCustomerTax').value || '-');
+                
+                doc.text(customerName, margin + colWidth + 8, yPos + 12);
+                
+                const customerAddrLines = doc.splitTextToSize(customerAddr || '-', colWidth - 6);
+                doc.text(customerAddrLines, margin + colWidth + 8, yPos + 18);
+                
+                yOffset = yPos + 18 + (customerAddrLines.length * 4);
+                doc.text(`Tel: ${customerPhone}`, margin + colWidth + 8, yOffset);
+                doc.text(`Email: ${customerEmail}`, margin + colWidth + 8, yOffset + 4);
+                doc.text(`Tax ID: ${customerTax}`, margin + colWidth + 8, yOffset + 8);
+                
+                yPos += 50;
+                
+                const items = getItemsData(type);
+                const tableData = items.map(item => [
+                    item.no.toString(),
+                    item.description,
+                    item.quantity.toFixed(2),
+                    item.unit,
+                    formatPDFNumber(item.price),
+                    item.discount + '%',
+                    formatPDFNumber(item.amount)
+                ]);
+                
+                doc.autoTable({
+                    startY: yPos,
+                    head: [['No.', 'Description', 'Qty', 'Unit', 'Unit Price', 'Disc%', 'Amount']],
+                    body: tableData,
+                    theme: 'grid',
+                    headStyles: {
+                        fillColor: [102, 126, 234],
+                        textColor: [255, 255, 255],
+                        fontStyle: 'bold',
+                        fontSize: 9,
+                        halign: 'center'
+                    },
+                    bodyStyles: {
+                        fontSize: 8,
+                        textColor: [0, 0, 0]
+                    },
+                    columnStyles: {
+                        0: { cellWidth: 15, halign: 'center' },
+                        1: { cellWidth: 55, halign: 'left' },
+                        2: { cellWidth: 15, halign: 'center' },
+                        3: { cellWidth: 15, halign: 'center' },
+                        4: { cellWidth: 20, halign: 'right' },
+                        5: { cellWidth: 15, halign: 'center' },
+                        6: { cellWidth: 20, halign: 'right' }
+                    },
+                    margin: { left: margin, right: margin }
+                });
+                
+                yPos = doc.lastAutoTable.finalY + 10;
+                
+                const totals = calculateAll(type);
+                
+                doc.setFillColor(lightGray[0], lightGray[1], lightGray[2]);
+                doc.rect(margin + contentWidth - 80, yPos, 80, type === 'billing' ? 50 : 35, 'F');
+                doc.setDrawColor(primaryColor[0], primaryColor[1], primaryColor[2]);
+                doc.rect(margin + contentWidth - 80, yPos, 80, type === 'billing' ? 50 : 35, 'S');
+                
+                doc.setFontSize(9);
+                doc.setFont('helvetica', 'normal');
+                doc.setTextColor(textColor[0], textColor[1], textColor[2]);
+                
+                doc.text('Subtotal:', margin + contentWidth - 75, yPos + 7);
+                doc.text(formatPDFNumber(totals.subtotal), margin + contentWidth - 5, yPos + 7, { align: 'right' });
+                
+                doc.text('Total Discount:', margin + contentWidth - 75, yPos + 14);
+                doc.text(formatPDFNumber(totals.totalDiscount), margin + contentWidth - 5, yPos + 14, { align: 'right' });
+                
+                doc.text(`VAT ${totals.vatRate}%:`, margin + contentWidth - 75, yPos + 21);
+                doc.text(formatPDFNumber(totals.tax), margin + contentWidth - 5, yPos + 21, { align: 'right' });
+                
+                doc.setFont('helvetica', 'bold');
+                doc.text('GRAND TOTAL:', margin + contentWidth - 75, yPos + 28);
+                doc.setTextColor(40, 167, 69);
+                doc.text(formatPDFNumber(totals.total), margin + contentWidth - 5, yPos + 28, { align: 'right' });
+                
+                if (type === 'billing') {
+                    const paid = parseFloat(document.getElementById('amountPaid').value) || 0;
+                    const remaining = totals.total - paid;
+                    
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(9);
+                    doc.setTextColor(textColor[0], textColor[1], textColor[2]);
+                    doc.text('Amount Paid:', margin + contentWidth - 75, yPos + 35);
+                    doc.text(formatPDFNumber(paid), margin + contentWidth - 5, yPos + 35, { align: 'right' });
+                    
+                    doc.text('Balance Due:', margin + contentWidth - 75, yPos + 42);
+                    doc.setTextColor(remaining > 0 ? 220 : 40, remaining > 0 ? 53 : 167, remaining > 0 ? 69 : 69);
+                    doc.text(formatPDFNumber(remaining), margin + contentWidth - 5, yPos + 42, { align: 'right' });
+                    
+                    const status = document.getElementById('paymentStatus').options[document.getElementById('paymentStatus').selectedIndex].text;
+                    doc.text('Status:', margin + contentWidth - 75, yPos + 49);
+                    doc.setTextColor(40, 167, 69);
+                    doc.text(status, margin + contentWidth - 5, yPos + 49, { align: 'right' });
+                    
+                    yPos += 60;
+                } else {
+                    yPos += 40;
+                }
+                
+                if (type === 'quotation') {
+                    const sigY = yPos;
+                    const sigColWidth = (contentWidth - 20) / 2;
+                    
+                    doc.setFillColor(lightGray[0], lightGray[1], lightGray[2]);
+                    doc.rect(margin, sigY, sigColWidth, 30, 'F');
+                    doc.setDrawColor(200, 200, 200);
+                    doc.rect(margin, sigY, sigColWidth, 30, 'S');
+                    
+                    doc.setFontSize(9);
+                    doc.setFont('helvetica', 'bold');
+                    doc.setTextColor(primaryColor[0], primaryColor[1], primaryColor[2]);
+                    doc.text('SELLER SIGNATURE', margin + 5, sigY + 5);
+                    
+                    doc.setFontSize(8);
+                    doc.setFont('helvetica', 'normal');
+                    doc.setTextColor(textColor[0], textColor[1], textColor[2]);
+                    doc.text('Name: ' + document.getElementById('sellerName').value, margin + 5, sigY + 15);
+                    doc.text('Date: ' + document.getElementById('sellerDate').value, margin + 5, sigY + 22);
+                    
+                    doc.setFillColor(lightGray[0], lightGray[1], lightGray[2]);
+                    doc.rect(margin + sigColWidth + 20, sigY, sigColWidth, 30, 'F');
+                    doc.setDrawColor(200, 200, 200);
+                    doc.rect(margin + sigColWidth + 20, sigY, sigColWidth, 30, 'S');
+                    
+                    doc.setFontSize(9);
+                    doc.setFont('helvetica', 'bold');
+                    doc.setTextColor(primaryColor[0], primaryColor[1], primaryColor[2]);
+                    doc.text('CUSTOMER SIGNATURE', margin + sigColWidth + 25, sigY + 5);
+                    
+                    doc.setFontSize(8);
+                    doc.setFont('helvetica', 'normal');
+                    doc.setTextColor(textColor[0], textColor[1], textColor[2]);
+                    doc.text('Name: ' + document.getElementById('customerSignerName').value, margin + sigColWidth + 25, sigY + 15);
+                    doc.text('Date: ' + document.getElementById('customerSignerDate').value, margin + sigColWidth + 25, sigY + 22);
+                    
+                    yPos += 35;
+                } else {
+                    const sigY = yPos;
+                    const sigColWidth = (contentWidth - 20) / 2;
+                    
+                    doc.setFillColor(lightGray[0], lightGray[1], lightGray[2]);
+                    doc.rect(margin, sigY, sigColWidth, 30, 'F');
+                    doc.setDrawColor(200, 200, 200);
+                    doc.rect(margin, sigY, sigColWidth, 30, 'S');
+                    
+                    doc.setFontSize(9);
+                    doc.setFont('helvetica', 'bold');
+                    doc.setTextColor(primaryColor[0], primaryColor[1], primaryColor[2]);
+                    doc.text('SELLER SIGNATURE', margin + 5, sigY + 5);
+                    
+                    doc.setFontSize(8);
+                    doc.setFont('helvetica', 'normal');
+                    doc.setTextColor(textColor[0], textColor[1], textColor[2]);
+                    doc.text('Name: ' + document.getElementById('billingSellerName').value, margin + 5, sigY + 15);
+                    doc.text('Date: ' + document.getElementById('billingSellerDate').value, margin + 5, sigY + 22);
+                    
+                    doc.setFillColor(lightGray[0], lightGray[1], lightGray[2]);
+                    doc.rect(margin + sigColWidth + 20, sigY, sigColWidth, 30, 'F');
+                    doc.setDrawColor(200, 200, 200);
+                    doc.rect(margin + sigColWidth + 20, sigY, sigColWidth, 30, 'S');
+                    
+                    doc.setFontSize(9);
+                    doc.setFont('helvetica', 'bold');
+                    doc.setTextColor(primaryColor[0], primaryColor[1], primaryColor[2]);
+                    doc.text('CUSTOMER SIGNATURE', margin + sigColWidth + 25, sigY + 5);
+                    
+                    doc.setFontSize(8);
+                    doc.setFont('helvetica', 'normal');
+                    doc.setTextColor(textColor[0], textColor[1], textColor[2]);
+                    doc.text('Name: ' + document.getElementById('billingCustomerSignerName').value, margin + sigColWidth + 25, sigY + 15);
+                    doc.text('Date: ' + document.getElementById('billingCustomerSignerDate').value, margin + sigColWidth + 25, sigY + 22);
+                    
+                    yPos += 35;
+                    
+                    if (document.getElementById('bankName').value || document.getElementById('accountNumber').value) {
+                        doc.setFont('helvetica', 'bold');
+                        doc.setFontSize(9);
+                        doc.setTextColor(primaryColor[0], primaryColor[1], primaryColor[2]);
+                        doc.text('Payment Details:', margin, yPos);
+                        
+                        doc.setFont('helvetica', 'normal');
+                        doc.setFontSize(8);
+                        doc.setTextColor(textColor[0], textColor[1], textColor[2]);
+                        
+                        let paymentY = yPos + 5;
+                        if (document.getElementById('paymentMethod').value) {
+                            const method = document.getElementById('paymentMethod').options[document.getElementById('paymentMethod').selectedIndex].text;
+                            doc.text(`Method: ${method}`, margin + 5, paymentY);
+                            paymentY += 4;
+                        }
+                        if (document.getElementById('bankName').value) {
+                            doc.text(`Bank: ${document.getElementById('bankName').value}`, margin + 5, paymentY);
+                            paymentY += 4;
+                        }
+                        if (document.getElementById('accountNumber').value) {
+                            doc.text(`Account: ${document.getElementById('accountNumber').value}`, margin + 5, paymentY);
+                            paymentY += 4;
+                        }
+                        if (document.getElementById('accountName').value) {
+                            doc.text(`Account Name: ${document.getElementById('accountName').value}`, margin + 5, paymentY);
+                        }
+                        
+                        yPos = paymentY + 10;
+                    }
+                }
+                
+                const notes = type === 'quotation' ? document.getElementById('quotationNotes').value : document.getElementById('billingNotes').value;
+                const terms = type === 'quotation' ? document.getElementById('quotationTerms').value : document.getElementById('billingTerms').value;
+                
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(9);
+                doc.setTextColor(primaryColor[0], primaryColor[1], primaryColor[2]);
+                doc.text('Notes:', margin, yPos);
+                
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(8);
+                doc.setTextColor(textColor[0], textColor[1], textColor[2]);
+                const notesLines = doc.splitTextToSize(notes || '-', contentWidth - 20);
+                doc.text(notesLines, margin, yPos + 5);
+                
+                yPos += 5 + (notesLines.length * 4);
+                
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(9);
+                doc.setTextColor(primaryColor[0], primaryColor[1], primaryColor[2]);
+                doc.text('Terms & Conditions:', margin, yPos);
+                
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(8);
+                doc.setTextColor(textColor[0], textColor[1], textColor[2]);
+                const termsLines = doc.splitTextToSize(terms || '-', contentWidth - 20);
+                doc.text(termsLines, margin, yPos + 5);
+                
+                doc.setFontSize(7);
+                doc.setTextColor(150, 150, 150);
+                doc.text('This document was generated automatically.', pageWidth / 2, 285, { align: 'center' });
+                doc.text(`Generated on: ${new Date().toLocaleDateString()}`, pageWidth / 2, 289, { align: 'center' });
+                
+                doc.save(`${docType}_${docNo}.pdf`);
+                
+                hideLoading();
+                alert('PDF exported successfully');
+                
+            } catch (error) {
+                hideLoading();
+                console.error('PDF Error:', error);
+                alert('Error exporting PDF: ' + error.message);
+            }
+        }
+
+        // Preview PDF
+        async function previewPDF(type) {
+            try {
+                showLoading();
+                
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                
+                const docType = type === 'quotation' ? 'QUOTATION' : 'BILLING NOTE';
+                const docNo = type === 'quotation' ? 
+                    document.getElementById('quotationNo').value : 
+                    document.getElementById('billingNo').value;
+                
+                doc.setFontSize(20);
+                doc.setTextColor(102, 126, 234);
+                doc.text(docType, 105, 20, { align: 'center' });
+                
+                doc.setFontSize(10);
+                doc.text(`No.: ${docNo}`, 15, 35);
+                
+                if (type === 'quotation') {
+                    doc.text(`Date: ${document.getElementById('quotationDate').value}`, 15, 42);
+                } else {
+                    doc.text(`Date: ${document.getElementById('billingDate').value}`, 15, 42);
+                }
+                
+                const items = getItemsData(type);
+                const tableData = items.map(item => [
+                    item.no.toString(),
+                    item.description,
+                    item.quantity.toFixed(2),
+                    item.unit,
+                    formatPDFNumber(item.price),
+                    item.discount + '%',
+                    formatPDFNumber(item.amount)
+                ]);
+                
+                doc.autoTable({
+                    startY: 50,
+                    head: [['No.', 'Description', 'Qty', 'Unit', 'Unit Price', 'Disc%', 'Amount']],
+                    body: tableData,
+                    headStyles: {
+                        fillColor: [102, 126, 234]
+                    },
+                    columnStyles: {
+                        0: { cellWidth: 15, halign: 'center' },
+                        1: { cellWidth: 55, halign: 'left' },
+                        2: { cellWidth: 15, halign: 'center' },
+                        3: { cellWidth: 15, halign: 'center' },
+                        4: { cellWidth: 20, halign: 'right' },
+                        5: { cellWidth: 15, halign: 'center' },
+                        6: { cellWidth: 20, halign: 'right' }
+                    }
+                });
+                
+                const pdfBlob = doc.output('blob');
+                const pdfUrl = URL.createObjectURL(pdfBlob);
+                window.open(pdfUrl, '_blank');
+                
+                hideLoading();
+                
+            } catch (error) {
+                hideLoading();
+                console.error('Preview Error:', error);
+                alert('Error previewing PDF');
+            }
+        }
+
+        // ========== ฟังก์ชัน Export to Excel พร้อมเลือกตำแหน่ง ==========
+        function exportToExcel(type) {
+            try {
+                showLoading();
+                
+                const docType = type === 'quotation' ? 'Quotation' : 'Billing Note';
+                const docNo = type === 'quotation' ? 
+                    document.getElementById('quotationNo').value : 
+                    document.getElementById('billingNo').value;
+                
+                const wb = XLSX.utils.book_new();
+                let data = [];
+                
+                data.push([docType]);
+                data.push(['No.:', docNo]);
+                data.push([]);
+                
+                data.push(['Company Information:']);
+                data.push(['Company Name:', type === 'quotation' ? document.getElementById('companyName').value : document.getElementById('billingCompanyName').value]);
+                data.push(['Address:', type === 'quotation' ? document.getElementById('companyAddress').value : document.getElementById('billingCompanyAddress').value]);
+                data.push(['Phone:', type === 'quotation' ? document.getElementById('companyPhone').value : document.getElementById('billingCompanyPhone').value]);
+                data.push(['Email:', type === 'quotation' ? document.getElementById('companyEmail').value : document.getElementById('billingCompanyEmail').value]);
+                data.push(['Tax ID:', type === 'quotation' ? document.getElementById('companyTax').value : document.getElementById('billingCompanyTax').value]);
+                data.push([]);
+                
+                data.push(['Customer Information:']);
+                data.push(['Customer Name:', type === 'quotation' ? document.getElementById('customerName').value : document.getElementById('billingCustomerName').value]);
+                data.push(['Address:', type === 'quotation' ? document.getElementById('customerAddress').value : document.getElementById('billingCustomerAddress').value]);
+                data.push(['Phone:', type === 'quotation' ? document.getElementById('customerPhone').value : document.getElementById('billingCustomerPhone').value]);
+                data.push(['Email:', type === 'quotation' ? document.getElementById('customerEmail').value : document.getElementById('billingCustomerEmail').value]);
+                data.push(['Tax ID:', type === 'quotation' ? document.getElementById('customerTax').value : document.getElementById('billingCustomerTax').value]);
+                data.push([]);
+                
+                if (type === 'quotation') {
+                    data.push(['Quotation Details:']);
+                    data.push(['Date:', document.getElementById('quotationDate').value]);
+                    data.push(['Expiry Date:', document.getElementById('quotationExpiry').value]);
+                    data.push(['Currency:', document.getElementById('currency').value]);
+                    data.push(['VAT Rate:', document.getElementById('vatRate').value + '%']);
+                } else {
+                    data.push(['Billing Note Details:']);
+                    data.push(['Billing Date:', document.getElementById('billingDate').value]);
+                    data.push(['Due Date:', document.getElementById('billingDueDate').value]);
+                    data.push(['Currency:', document.getElementById('billingCurrency').value]);
+                    data.push(['VAT Rate:', document.getElementById('billingVatRate').value + '%']);
+                }
+                data.push([]);
+                
+                data.push(['No.', 'Description', 'Quantity', 'Unit', 'Unit Price', 'Discount (%)', 'Amount']);
+                
+                const items = getItemsData(type);
+                items.forEach((item) => {
+                    data.push([
+                        item.no,
+                        item.description,
+                        item.quantity,
+                        item.unit,
+                        item.price,
+                        item.discount,
+                        item.amount.toFixed(2)
+                    ]);
+                });
+                
+                data.push([]);
+                
+                const totals = calculateAll(type);
+                data.push(['Subtotal:', '', '', '', '', '', totals.subtotal.toFixed(2)]);
+                data.push(['Total Discount:', '', '', '', '', '', totals.totalDiscount.toFixed(2)]);
+                data.push([`VAT ${totals.vatRate}%:`, '', '', '', '', '', totals.tax.toFixed(2)]);
+                data.push(['Grand Total:', '', '', '', '', '', totals.total.toFixed(2)]);
+                
+                if (type === 'billing') {
+                    const paid = parseFloat(document.getElementById('amountPaid').value) || 0;
+                    data.push(['Amount Paid:', '', '', '', '', '', paid.toFixed(2)]);
+                    data.push(['Balance Due:', '', '', '', '', '', (totals.total - paid).toFixed(2)]);
+                    data.push(['Payment Status:', document.getElementById('paymentStatus').options[document.getElementById('paymentStatus').selectedIndex].text]);
+                }
+                
+                data.push([]);
+                
+                if (type === 'billing') {
+                    data.push(['Payment Information:']);
+                    data.push(['Payment Method:', document.getElementById('paymentMethod').options[document.getElementById('paymentMethod').selectedIndex].text]);
+                    data.push(['Bank Name:', document.getElementById('bankName').value || '-']);
+                    data.push(['Account Number:', document.getElementById('accountNumber').value || '-']);
+                    data.push(['Account Name:', document.getElementById('accountName').value || '-']);
+                    data.push(['Payment Date:', document.getElementById('paymentDate').value || '-']);
+                    data.push(['Reference No.:', document.getElementById('referenceNo').value || '-']);
+                    data.push([]);
+                }
+                
+                data.push(['Signatures:']);
+                if (type === 'quotation') {
+                    data.push(['Seller:', document.getElementById('sellerName').value, document.getElementById('sellerPosition').value, document.getElementById('sellerDate').value]);
+                    data.push(['Customer:', document.getElementById('customerSignerName').value, '', document.getElementById('customerSignerDate').value]);
+                } else {
+                    data.push(['Seller:', document.getElementById('billingSellerName').value, document.getElementById('billingSellerPosition').value, document.getElementById('billingSellerDate').value]);
+                    data.push(['Customer:', document.getElementById('billingCustomerSignerName').value, '', document.getElementById('billingCustomerSignerDate').value]);
+                }
+                data.push([]);
+                
+                data.push(['Notes:', type === 'quotation' ? document.getElementById('quotationNotes').value : document.getElementById('billingNotes').value]);
+                data.push(['Terms & Conditions:', type === 'quotation' ? document.getElementById('quotationTerms').value : document.getElementById('billingTerms').value]);
+                
+                const ws = XLSX.utils.aoa_to_sheet(data);
+                XLSX.utils.book_append_sheet(wb, ws, docType);
+                
+                const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+                const blob = new Blob([wbout], { type: 'application/octet-stream' });
+                
+                const url = URL.createObjectURL(blob);
+                const fileName = `${docType}_${docNo}.xlsx`;
+                
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fileName;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                hideLoading();
+                
+                setTimeout(() => {
+                    alert('Excel exported successfully! File: ' + fileName);
+                }, 100);
+                
+            } catch (error) {
+                hideLoading();
+                console.error('Excel Error:', error);
+                alert('Error exporting Excel: ' + error.message);
+            }
+        }
+
+        // ========== ฟังก์ชัน Save All Data to Excel พร้อมเลือกตำแหน่ง ==========
+        function saveAllData() {
+            try {
+                showLoading();
+                
+                const wb = XLSX.utils.book_new();
+                let data = [];
+                
+                data.push(['=== DOCUMENT MANAGEMENT SYSTEM DATA ===']);
+                data.push(['Generated on:', new Date().toLocaleString()]);
+                data.push([]);
+                
+                data.push(['========== QUOTATION DATA ==========']);
+                data.push([]);
+                
+                data.push(['COMPANY INFORMATION:']);
+                data.push(['Company Name:', document.getElementById('companyName').value]);
+                data.push(['Address:', document.getElementById('companyAddress').value]);
+                data.push(['Phone:', document.getElementById('companyPhone').value]);
+                data.push(['Email:', document.getElementById('companyEmail').value]);
+                data.push(['Tax ID:', document.getElementById('companyTax').value]);
+                data.push([]);
+                
+                data.push(['CUSTOMER INFORMATION:']);
+                data.push(['Customer Name:', document.getElementById('customerName').value]);
+                data.push(['Address:', document.getElementById('customerAddress').value]);
+                data.push(['Phone:', document.getElementById('customerPhone').value]);
+                data.push(['Email:', document.getElementById('customerEmail').value]);
+                data.push(['Tax ID:', document.getElementById('customerTax').value]);
+                data.push([]);
+                
+                data.push(['QUOTATION DETAILS:']);
+                data.push(['Quotation No.:', document.getElementById('quotationNo').value]);
+                data.push(['Date:', document.getElementById('quotationDate').value]);
+                data.push(['Expiry Date:', document.getElementById('quotationExpiry').value]);
+                data.push(['Currency:', document.getElementById('currency').value]);
+                data.push(['VAT Rate:', document.getElementById('vatRate').value + '%']);
+                data.push([]);
+                
+                data.push(['QUOTATION ITEMS:']);
+                data.push(['No.', 'Description', 'Quantity', 'Unit', 'Unit Price', 'Discount (%)', 'Amount']);
+                
+                const quotationItems = getItemsData('quotation');
+                quotationItems.forEach((item) => {
+                    data.push([
+                        item.no,
+                        item.description,
+                        item.quantity,
+                        item.unit,
+                        item.price,
+                        item.discount,
+                        item.amount.toFixed(2)
+                    ]);
+                });
+                
+                data.push([]);
+                
+                const quotationTotals = calculateAll('quotation');
+                data.push(['QUOTATION SUMMARY:']);
+                data.push(['Subtotal:', quotationTotals.subtotal.toFixed(2)]);
+                data.push(['Total Discount:', quotationTotals.totalDiscount.toFixed(2)]);
+                data.push([`VAT ${quotationTotals.vatRate}%:`, quotationTotals.tax.toFixed(2)]);
+                data.push(['Grand Total:', quotationTotals.total.toFixed(2)]);
+                data.push([]);
+                
+                data.push(['QUOTATION SIGNATURES:']);
+                data.push(['Seller Name:', document.getElementById('sellerName').value]);
+                data.push(['Seller Position:', document.getElementById('sellerPosition').value]);
+                data.push(['Seller Date:', document.getElementById('sellerDate').value]);
+                data.push(['Customer Name:', document.getElementById('customerSignerName').value]);
+                data.push(['Customer Date:', document.getElementById('customerSignerDate').value]);
+                data.push([]);
+                
+                data.push(['QUOTATION NOTES:']);
+                data.push([document.getElementById('quotationNotes').value]);
+                data.push([]);
+                
+                data.push(['QUOTATION TERMS:']);
+                data.push([document.getElementById('quotationTerms').value]);
+                data.push([]);
+                data.push([]);
+                
+                data.push(['========== BILLING NOTE DATA ==========']);
+                data.push([]);
+                
+                data.push(['BILLING COMPANY INFORMATION:']);
+                data.push(['Company Name:', document.getElementById('billingCompanyName').value]);
+                data.push(['Address:', document.getElementById('billingCompanyAddress').value]);
+                data.push(['Phone:', document.getElementById('billingCompanyPhone').value]);
+                data.push(['Email:', document.getElementById('billingCompanyEmail').value]);
+                data.push(['Tax ID:', document.getElementById('billingCompanyTax').value]);
+                data.push([]);
+                
+                data.push(['BILLING CUSTOMER INFORMATION:']);
+                data.push(['Customer Name:', document.getElementById('billingCustomerName').value]);
+                data.push(['Address:', document.getElementById('billingCustomerAddress').value]);
+                data.push(['Phone:', document.getElementById('billingCustomerPhone').value]);
+                data.push(['Email:', document.getElementById('billingCustomerEmail').value]);
+                data.push(['Tax ID:', document.getElementById('billingCustomerTax').value]);
+                data.push([]);
+                
+                data.push(['BILLING NOTE DETAILS:']);
+                data.push(['Billing Note No.:', document.getElementById('billingNo').value]);
+                data.push(['Billing Date:', document.getElementById('billingDate').value]);
+                data.push(['Due Date:', document.getElementById('billingDueDate').value]);
+                data.push(['Currency:', document.getElementById('billingCurrency').value]);
+                data.push(['VAT Rate:', document.getElementById('billingVatRate').value + '%']);
+                data.push([]);
+                
+                data.push(['PAYMENT INFORMATION:']);
+                data.push(['Payment Method:', document.getElementById('paymentMethod').options[document.getElementById('paymentMethod').selectedIndex].text]);
+                data.push(['Bank Name:', document.getElementById('bankName').value || '-']);
+                data.push(['Account Number:', document.getElementById('accountNumber').value || '-']);
+                data.push(['Account Name:', document.getElementById('accountName').value || '-']);
+                data.push(['Payment Status:', document.getElementById('paymentStatus').options[document.getElementById('paymentStatus').selectedIndex].text]);
+                data.push(['Amount Paid:', document.getElementById('amountPaid').value || '0']);
+                data.push(['Payment Date:', document.getElementById('paymentDate').value || '-']);
+                data.push(['Reference No.:', document.getElementById('referenceNo').value || '-']);
+                data.push([]);
+                
+                data.push(['BILLING NOTE ITEMS:']);
+                data.push(['No.', 'Description', 'Quantity', 'Unit', 'Unit Price', 'Discount (%)', 'Amount']);
+                
+                const billingItems = getItemsData('billing');
+                billingItems.forEach((item) => {
+                    data.push([
+                        item.no,
+                        item.description,
+                        item.quantity,
+                        item.unit,
+                        item.price,
+                        item.discount,
+                        item.amount.toFixed(2)
+                    ]);
+                });
+                
+                data.push([]);
+                
+                const billingTotals = calculateAll('billing');
+                data.push(['BILLING NOTE SUMMARY:']);
+                data.push(['Subtotal:', billingTotals.subtotal.toFixed(2)]);
+                data.push(['Total Discount:', billingTotals.totalDiscount.toFixed(2)]);
+                data.push([`VAT ${billingTotals.vatRate}%:`, billingTotals.tax.toFixed(2)]);
+                data.push(['Grand Total:', billingTotals.total.toFixed(2)]);
+                
+                const paid = parseFloat(document.getElementById('amountPaid').value) || 0;
+                data.push(['Amount Paid:', paid.toFixed(2)]);
+                data.push(['Balance Due:', (billingTotals.total - paid).toFixed(2)]);
+                data.push([]);
+                
+                data.push(['BILLING NOTE SIGNATURES:']);
+                data.push(['Seller Name:', document.getElementById('billingSellerName').value]);
+                data.push(['Seller Position:', document.getElementById('billingSellerPosition').value]);
+                data.push(['Seller Date:', document.getElementById('billingSellerDate').value]);
+                data.push(['Customer Name:', document.getElementById('billingCustomerSignerName').value]);
+                data.push(['Customer Date:', document.getElementById('billingCustomerSignerDate').value]);
+                data.push([]);
+                
+                data.push(['BILLING NOTE NOTES:']);
+                data.push([document.getElementById('billingNotes').value]);
+                data.push([]);
+                
+                data.push(['BILLING NOTE TERMS:']);
+                data.push([document.getElementById('billingTerms').value]);
+                
+                const ws = XLSX.utils.aoa_to_sheet(data);
+                XLSX.utils.book_append_sheet(wb, ws, 'All Data');
+                
+                const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+                const blob = new Blob([wbout], { type: 'application/octet-stream' });
+                
+                const url = URL.createObjectURL(blob);
+                const fileName = `All_Data_${new Date().toISOString().split('T')[0]}.xlsx`;
+                
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fileName;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                hideLoading();
+                
+                setTimeout(() => {
+                    alert('All data saved successfully! File: ' + fileName);
+                }, 100);
+                
+            } catch (error) {
+                hideLoading();
+                console.error('Save All Data Error:', error);
+                alert('Error saving all data: ' + error.message);
+            }
+        }
+
+        // ========== ฟังก์ชัน Load Data from Excel ==========
+        function loadAllData() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.xlsx, .xls';
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                
+                reader.onload = function(loadEvent) {
+                    try {
+                        showLoading();
+                        
+                        const data = new Uint8Array(loadEvent.target.result);
+                        const workbook = XLSX.read(data, { type: 'array' });
+                        
+                        const firstSheetName = workbook.SheetNames[0];
+                        const worksheet = workbook.Sheets[firstSheetName];
+                        
+                        const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+                        
+                        let currentSection = '';
+                        let quotationItems = [];
+                        let billingItems = [];
+                        let isQuotation = true;
+                        
+                        for (let i = 0; i < rows.length; i++) {
+                            const row = rows[i];
+                            if (!row || row.length === 0) continue;
+                            
+                            const firstCell = row[0] ? row[0].toString().trim() : '';
+                            
+                            if (firstCell.includes('QUOTATION DATA')) {
+                                isQuotation = true;
+                                continue;
+                            }
+                            if (firstCell.includes('BILLING NOTE DATA')) {
+                                isQuotation = false;
+                                continue;
+                            }
+                            
+                            if (isQuotation) {
+                                if (firstCell === 'Company Name:') {
+                                    document.getElementById('companyName').value = row[1] || '';
+                                } else if (firstCell === 'Address:') {
+                                    document.getElementById('companyAddress').value = row[1] || '';
+                                } else if (firstCell === 'Phone:') {
+                                    document.getElementById('companyPhone').value = row[1] || '';
+                                } else if (firstCell === 'Email:') {
+                                    document.getElementById('companyEmail').value = row[1] || '';
+                                } else if (firstCell === 'Tax ID:') {
+                                    document.getElementById('companyTax').value = row[1] || '';
+                                } else if (firstCell === 'Customer Name:') {
+                                    document.getElementById('customerName').value = row[1] || '';
+                                } else if (firstCell === 'Address:' && currentSection === 'customer') {
+                                    document.getElementById('customerAddress').value = row[1] || '';
+                                } else if (firstCell === 'Phone:' && currentSection === 'customer') {
+                                    document.getElementById('customerPhone').value = row[1] || '';
+                                } else if (firstCell === 'Email:' && currentSection === 'customer') {
+                                    document.getElementById('customerEmail').value = row[1] || '';
+                                } else if (firstCell === 'Tax ID:' && currentSection === 'customer') {
+                                    document.getElementById('customerTax').value = row[1] || '';
+                                } else if (firstCell === 'Quotation No.:') {
+                                    document.getElementById('quotationNo').value = row[1] || '';
+                                } else if (firstCell === 'Date:') {
+                                    document.getElementById('quotationDate').value = row[1] || '';
+                                } else if (firstCell === 'Expiry Date:') {
+                                    document.getElementById('quotationExpiry').value = row[1] || '';
+                                } else if (firstCell === 'Currency:') {
+                                    document.getElementById('currency').value = row[1] || 'THB';
+                                } else if (firstCell === 'VAT Rate:') {
+                                    const vatValue = row[1] ? row[1].toString().replace('%', '') : '7';
+                                    document.getElementById('vatRate').value = vatValue;
+                                } else if (firstCell === 'Seller Name:') {
+                                    document.getElementById('sellerName').value = row[1] || '';
+                                } else if (firstCell === 'Seller Position:') {
+                                    document.getElementById('sellerPosition').value = row[1] || '';
+                                } else if (firstCell === 'Seller Date:') {
+                                    document.getElementById('sellerDate').value = row[1] || '';
+                                } else if (firstCell === 'Customer Name:' && currentSection === 'signature') {
+                                    document.getElementById('customerSignerName').value = row[1] || '';
+                                } else if (firstCell === 'Customer Date:') {
+                                    document.getElementById('customerSignerDate').value = row[1] || '';
+                                } else if (firstCell === 'QUOTATION NOTES:') {
+                                    if (rows[i+1] && rows[i+1][0]) {
+                                        document.getElementById('quotationNotes').value = rows[i+1][0] || '';
+                                    }
+                                } else if (firstCell === 'QUOTATION TERMS:') {
+                                    if (rows[i+1] && rows[i+1][0]) {
+                                        document.getElementById('quotationTerms').value = rows[i+1][0] || '';
+                                    }
+                                } else if (firstCell === 'QUOTATION ITEMS:') {
+                                    i += 2;
+                                    const tbody = document.getElementById('quotationTableBody');
+                                    tbody.innerHTML = '';
+                                    
+                                    while (i < rows.length && rows[i] && rows[i][0] && !isNaN(rows[i][0])) {
+                                        const itemRow = rows[i];
+                                        const newRow = document.createElement('tr');
+                                        newRow.innerHTML = `
+                                            <td>${itemRow[0]}</td>
+                                            <td><input type="text" class="item-desc" value="${itemRow[1] || ''}"></td>
+                                            <td><input type="number" class="qty" value="${itemRow[2] || 1}" min="0" step="0.01" onchange="calculateRow(this, 'quotation')" onkeyup="calculateRow(this, 'quotation')"></td>
+                                            <td><input type="text" class="unit" value="${itemRow[3] || ''}"></td>
+                                            <td><input type="number" class="price" value="${itemRow[4] || 0}" min="0" step="0.01" onchange="calculateRow(this, 'quotation')" onkeyup="calculateRow(this, 'quotation')"></td>
+                                            <td><input type="number" class="discount" value="${itemRow[5] || 0}" min="0" max="100" step="0.01" onchange="calculateRow(this, 'quotation')" onkeyup="calculateRow(this, 'quotation')"></td>
+                                            <td class="amount-display">${formatNumberWithCommas(parseFloat(itemRow[6]) || 0)}</td>
+                                            <td><button class="delete-btn" onclick="deleteRow(this, 'quotation')"><i class="fas fa-trash"></i></button></td>
+                                        `;
+                                        tbody.appendChild(newRow);
+                                        i++;
+                                    }
+                                }
+                            } else {
+                                if (firstCell === 'Company Name:') {
+                                    document.getElementById('billingCompanyName').value = row[1] || '';
+                                } else if (firstCell === 'Address:') {
+                                    document.getElementById('billingCompanyAddress').value = row[1] || '';
+                                } else if (firstCell === 'Phone:') {
+                                    document.getElementById('billingCompanyPhone').value = row[1] || '';
+                                } else if (firstCell === 'Email:') {
+                                    document.getElementById('billingCompanyEmail').value = row[1] || '';
+                                } else if (firstCell === 'Tax ID:') {
+                                    document.getElementById('billingCompanyTax').value = row[1] || '';
+                                } else if (firstCell === 'Customer Name:') {
+                                    document.getElementById('billingCustomerName').value = row[1] || '';
+                                } else if (firstCell === 'Address:' && currentSection === 'customer') {
+                                    document.getElementById('billingCustomerAddress').value = row[1] || '';
+                                } else if (firstCell === 'Phone:' && currentSection === 'customer') {
+                                    document.getElementById('billingCustomerPhone').value = row[1] || '';
+                                } else if (firstCell === 'Email:' && currentSection === 'customer') {
+                                    document.getElementById('billingCustomerEmail').value = row[1] || '';
+                                } else if (firstCell === 'Tax ID:' && currentSection === 'customer') {
+                                    document.getElementById('billingCustomerTax').value = row[1] || '';
+                                } else if (firstCell === 'Billing Note No.:') {
+                                    document.getElementById('billingNo').value = row[1] || '';
+                                } else if (firstCell === 'Billing Date:') {
+                                    document.getElementById('billingDate').value = row[1] || '';
+                                } else if (firstCell === 'Due Date:') {
+                                    document.getElementById('billingDueDate').value = row[1] || '';
+                                } else if (firstCell === 'Currency:') {
+                                    document.getElementById('billingCurrency').value = row[1] || 'THB';
+                                } else if (firstCell === 'VAT Rate:') {
+                                    const vatValue = row[1] ? row[1].toString().replace('%', '') : '7';
+                                    document.getElementById('billingVatRate').value = vatValue;
+                                } else if (firstCell === 'Payment Method:') {
+                                    const method = row[1] || 'cash';
+                                    const select = document.getElementById('paymentMethod');
+                                    for (let j = 0; j < select.options.length; j++) {
+                                        if (select.options[j].text === method || select.options[j].value === method) {
+                                            select.selectedIndex = j;
+                                            break;
+                                        }
+                                    }
+                                } else if (firstCell === 'Bank Name:') {
+                                    document.getElementById('bankName').value = row[1] || '';
+                                } else if (firstCell === 'Account Number:') {
+                                    document.getElementById('accountNumber').value = row[1] || '';
+                                } else if (firstCell === 'Account Name:') {
+                                    document.getElementById('accountName').value = row[1] || '';
+                                } else if (firstCell === 'Payment Status:') {
+                                    const status = row[1] || 'pending';
+                                    const select = document.getElementById('paymentStatus');
+                                    for (let j = 0; j < select.options.length; j++) {
+                                        if (select.options[j].text === status || select.options[j].value === status) {
+                                            select.selectedIndex = j;
+                                            break;
+                                        }
+                                    }
+                                } else if (firstCell === 'Amount Paid:') {
+                                    document.getElementById('amountPaid').value = parseFloat(row[1]) || 0;
+                                } else if (firstCell === 'Payment Date:') {
+                                    document.getElementById('paymentDate').value = row[1] || '';
+                                } else if (firstCell === 'Reference No.:') {
+                                    document.getElementById('referenceNo').value = row[1] || '';
+                                } else if (firstCell === 'Seller Name:') {
+                                    document.getElementById('billingSellerName').value = row[1] || '';
+                                } else if (firstCell === 'Seller Position:') {
+                                    document.getElementById('billingSellerPosition').value = row[1] || '';
+                                } else if (firstCell === 'Seller Date:') {
+                                    document.getElementById('billingSellerDate').value = row[1] || '';
+                                } else if (firstCell === 'Customer Name:' && currentSection === 'signature') {
+                                    document.getElementById('billingCustomerSignerName').value = row[1] || '';
+                                } else if (firstCell === 'Customer Date:') {
+                                    document.getElementById('billingCustomerSignerDate').value = row[1] || '';
+                                } else if (firstCell === 'BILLING NOTE NOTES:') {
+                                    if (rows[i+1] && rows[i+1][0]) {
+                                        document.getElementById('billingNotes').value = rows[i+1][0] || '';
+                                    }
+                                } else if (firstCell === 'BILLING NOTE TERMS:') {
+                                    if (rows[i+1] && rows[i+1][0]) {
+                                        document.getElementById('billingTerms').value = rows[i+1][0] || '';
+                                    }
+                                } else if (firstCell === 'BILLING NOTE ITEMS:') {
+                                    i += 2;
+                                    const tbody = document.getElementById('billingTableBody');
+                                    tbody.innerHTML = '';
+                                    
+                                    while (i < rows.length && rows[i] && rows[i][0] && !isNaN(rows[i][0])) {
+                                        const itemRow = rows[i];
+                                        const newRow = document.createElement('tr');
+                                        newRow.innerHTML = `
+                                            <td>${itemRow[0]}</td>
+                                            <td><input type="text" class="item-desc" value="${itemRow[1] || ''}"></td>
+                                            <td><input type="number" class="qty" value="${itemRow[2] || 1}" min="0" step="0.01" onchange="calculateRow(this, 'billing')" onkeyup="calculateRow(this, 'billing')"></td>
+                                            <td><input type="text" class="unit" value="${itemRow[3] || ''}"></td>
+                                            <td><input type="number" class="price" value="${itemRow[4] || 0}" min="0" step="0.01" onchange="calculateRow(this, 'billing')" onkeyup="calculateRow(this, 'billing')"></td>
+                                            <td><input type="number" class="discount" value="${itemRow[5] || 0}" min="0" max="100" step="0.01" onchange="calculateRow(this, 'billing')" onkeyup="calculateRow(this, 'billing')"></td>
+                                            <td class="amount-display">${formatNumberWithCommas(parseFloat(itemRow[6]) || 0)}</td>
+                                            <td><button class="delete-btn" onclick="deleteRow(this, 'billing')"><i class="fas fa-trash"></i></button></td>
+                                        `;
+                                        tbody.appendChild(newRow);
+                                        i++;
+                                    }
+                                }
+                            }
+                            
+                            if (firstCell.includes('COMPANY INFORMATION')) {
+                                currentSection = 'company';
+                            } else if (firstCell.includes('CUSTOMER INFORMATION')) {
+                                currentSection = 'customer';
+                            } else if (firstCell.includes('SIGNATURES')) {
+                                currentSection = 'signature';
+                            }
+                        }
+                        
+                        calculateAll('quotation');
+                        calculateAll('billing');
+                        updateVAT();
+                        updateBillingVAT();
+                        
+                        hideLoading();
+                        alert('Data loaded successfully from Excel');
+                        
+                    } catch (error) {
+                        hideLoading();
+                        console.error('Load Data Error:', error);
+                        alert('Error loading data: ' + error.message);
+                    }
+                };
+                
+                reader.readAsArrayBuffer(file);
+            };
+            input.click();
+        }
+
+        // ========== ฟังก์ชัน Clear All Data ==========
+        function clearAllData() {
+            if (confirm('Are you sure you want to clear ALL data? This cannot be undone.')) {
+                document.getElementById('companyName').value = '';
+                document.getElementById('companyAddress').value = '';
+                document.getElementById('companyPhone').value = '';
+                document.getElementById('companyEmail').value = '';
+                document.getElementById('companyTax').value = '';
+                
+                document.getElementById('customerName').value = '';
+                document.getElementById('customerAddress').value = '';
+                document.getElementById('customerPhone').value = '';
+                document.getElementById('customerEmail').value = '';
+                document.getElementById('customerTax').value = '';
+                
+                document.getElementById('quotationNo').value = '';
+                document.getElementById('quotationDate').value = '';
+                document.getElementById('quotationExpiry').value = '';
+                document.getElementById('currency').value = 'THB';
+                document.getElementById('vatRate').value = '7';
+                
+                document.getElementById('quotationTableBody').innerHTML = '';
+                addRow('quotation');
+                
+                document.getElementById('sellerName').value = '';
+                document.getElementById('sellerPosition').value = '';
+                document.getElementById('sellerDate').value = '';
+                document.getElementById('customerSignerName').value = '';
+                document.getElementById('customerSignerDate').value = '';
+                
+                document.getElementById('sellerSignatureDisplay').innerHTML = '<div class="signature-placeholder">No signature yet</div>';
+                document.getElementById('customerSignatureDisplay').innerHTML = '<div class="signature-placeholder">No signature yet</div>';
+                
+                document.getElementById('quotationNotes').value = '';
+                document.getElementById('quotationTerms').value = '';
+                
+                document.getElementById('billingCompanyName').value = '';
+                document.getElementById('billingCompanyAddress').value = '';
+                document.getElementById('billingCompanyPhone').value = '';
+                document.getElementById('billingCompanyEmail').value = '';
+                document.getElementById('billingCompanyTax').value = '';
+                
+                document.getElementById('billingCustomerName').value = '';
+                document.getElementById('billingCustomerAddress').value = '';
+                document.getElementById('billingCustomerPhone').value = '';
+                document.getElementById('billingCustomerEmail').value = '';
+                document.getElementById('billingCustomerTax').value = '';
+                
+                document.getElementById('billingNo').value = '';
+                document.getElementById('billingDate').value = '';
+                document.getElementById('billingDueDate').value = '';
+                document.getElementById('billingCurrency').value = 'THB';
+                document.getElementById('billingVatRate').value = '7';
+                
+                document.getElementById('paymentMethod').value = 'cash';
+                document.getElementById('bankName').value = '';
+                document.getElementById('accountNumber').value = '';
+                document.getElementById('accountName').value = '';
+                document.getElementById('paymentStatus').value = 'pending';
+                document.getElementById('amountPaid').value = '0';
+                document.getElementById('paymentDate').value = '';
+                document.getElementById('referenceNo').value = '';
+                
+                document.getElementById('billingTableBody').innerHTML = '';
+                addRow('billing');
+                
+                document.getElementById('billingSellerName').value = '';
+                document.getElementById('billingSellerPosition').value = '';
+                document.getElementById('billingSellerDate').value = '';
+                document.getElementById('billingCustomerSignerName').value = '';
+                document.getElementById('billingCustomerSignerDate').value = '';
+                
+                document.getElementById('billingSellerSignatureDisplay').innerHTML = '<div class="signature-placeholder">No signature yet</div>';
+                document.getElementById('billingCustomerSignatureDisplay').innerHTML = '<div class="signature-placeholder">No signature yet</div>';
+                
+                document.getElementById('billingNotes').value = '';
+                document.getElementById('billingTerms').value = '';
+                
+                calculateAll('quotation');
+                calculateAll('billing');
+                
+                alert('All data cleared');
+            }
+        }
+
+        // Convert quotation to billing
+        function convertToBilling() {
+            document.getElementById('billingCompanyName').value = document.getElementById('companyName').value;
+            document.getElementById('billingCompanyAddress').value = document.getElementById('companyAddress').value;
+            document.getElementById('billingCompanyPhone').value = document.getElementById('companyPhone').value;
+            document.getElementById('billingCompanyEmail').value = document.getElementById('companyEmail').value;
+            document.getElementById('billingCompanyTax').value = document.getElementById('companyTax').value;
+            
+            document.getElementById('billingCustomerName').value = document.getElementById('customerName').value;
+            document.getElementById('billingCustomerAddress').value = document.getElementById('customerAddress').value;
+            document.getElementById('billingCustomerPhone').value = document.getElementById('customerPhone').value;
+            document.getElementById('billingCustomerEmail').value = document.getElementById('customerEmail').value;
+            document.getElementById('billingCustomerTax').value = document.getElementById('customerTax').value;
+            
+            document.getElementById('billingNo').value = 'BN-' + document.getElementById('quotationNo').value.substring(3);
+            document.getElementById('billingDate').value = document.getElementById('quotationDate').value;
+            
+            const quotationDate = new Date(document.getElementById('quotationDate').value);
+            const dueDate = new Date(quotationDate);
+            dueDate.setDate(dueDate.getDate() + 30);
+            document.getElementById('billingDueDate').value = dueDate.toISOString().split('T')[0];
+            
+            document.getElementById('billingCurrency').value = document.getElementById('currency').value;
+            document.getElementById('billingVatRate').value = document.getElementById('vatRate').value;
+            
+            const quotationRows = document.getElementById('quotationTableBody').querySelectorAll('tr');
+            const billingTbody = document.getElementById('billingTableBody');
+            billingTbody.innerHTML = '';
+            
+            quotationRows.forEach((row, index) => {
+                const desc = row.querySelector('.item-desc').value;
+                const qty = row.querySelector('.qty').value;
+                const unit = row.querySelector('.unit').value;
+                const price = row.querySelector('.price').value;
+                const discount = row.querySelector('.discount').value;
+                
+                const newRow = document.createElement('tr');
+                newRow.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td><input type="text" class="item-desc" value="${desc}"></td>
+                    <td><input type="number" class="qty" value="${qty}" min="0" step="0.01" onchange="calculateRow(this, 'billing')" onkeyup="calculateRow(this, 'billing')"></td>
+                    <td><input type="text" class="unit" value="${unit}"></td>
+                    <td><input type="number" class="price" value="${price}" min="0" step="0.01" onchange="calculateRow(this, 'billing')" onkeyup="calculateRow(this, 'billing')"></td>
+                    <td><input type="number" class="discount" value="${discount}" min="0" max="100" step="0.01" onchange="calculateRow(this, 'billing')" onkeyup="calculateRow(this, 'billing')"></td>
+                    <td class="amount-display">0.00</td>
+                    <td><button class="delete-btn" onclick="deleteRow(this, 'billing')"><i class="fas fa-trash"></i></button></td>
+                `;
+                
+                billingTbody.appendChild(newRow);
+            });
+            
+            document.getElementById('billingNotes').value = document.getElementById('quotationNotes').value;
+            document.getElementById('billingTerms').value = document.getElementById('quotationTerms').value;
+            
+            document.getElementById('billingSellerName').value = document.getElementById('sellerName').value;
+            document.getElementById('billingSellerPosition').value = document.getElementById('sellerPosition').value;
+            document.getElementById('billingSellerDate').value = document.getElementById('sellerDate').value;
+            
+            document.getElementById('billingCustomerSignerName').value = document.getElementById('customerSignerName').value;
+            document.getElementById('billingCustomerSignerDate').value = document.getElementById('customerSignerDate').value;
+            
+            const sellerSignature = document.getElementById('sellerSignatureDisplay').innerHTML;
+            const customerSignature = document.getElementById('customerSignatureDisplay').innerHTML;
+            
+            if (sellerSignature.includes('img')) {
+                document.getElementById('billingSellerSignatureDisplay').innerHTML = sellerSignature;
+            }
+            if (customerSignature.includes('img')) {
+                document.getElementById('billingCustomerSignatureDisplay').innerHTML = customerSignature;
+            }
+            
+            calculateAll('billing');
+            updateBillingVAT();
+            
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-btn')[1].classList.add('active');
+            document.getElementById('quotation-tab').classList.remove('active');
+            document.getElementById('billing-tab').classList.add('active');
+            
+            alert('Billing Note created from Quotation successfully');
+        }
+
+        function convertFromQuotation() {
+            convertToBilling();
+        }
+
+        // Load theme and initial calculations
+        window.onload = function() {
+            loadTheme();
+            calculateAll('quotation');
+            calculateAll('billing');
+        };
+    </script>
+</body>
+</html>
